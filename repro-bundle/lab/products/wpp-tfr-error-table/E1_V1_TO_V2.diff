@@ -1,0 +1,583 @@
+E1 manifest v1 → v2 diff
+Date: 2026-11-19, America/New_York
+v1 manifest hash: 504ac5bfd44f484581779d82d984a83db3e82a17b74a4fd62099217964bee759
+v2 manifest hash: 90bb04bf6f86d5c728686fab941f76fbbda0dc2c55d8daec8b1c57c9f2f8279a
+
+v2 implements Critic B1–B3 (full estimator, SE_boot on a seen pair, GO_QUALIFIED_SHARED_REVISION, recency strata).
+Official E1 was not run. --official was not invoked after the v2 hash.
+
+Process note: a first v2 hash was written, then tests/test_synthetic_e2e.py briefly called future_window_frame on the real feeder as a must-refuse probe; with a verifying manifest that probe computed real F2 errors in memory. Those values were not written to official.json, were not used as a result, and are not reported. The probe was removed; run_se_boot.py was also changed so it cannot make that call after unlock. The manifest was rewritten; this v2 hash is the one to review.
+
+======== E1_PREREG.md ========
+--- /tmp/e1_v1_snap/E1_PREREG.md	2026-11-19 18:54:15.531324339 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/E1_PREREG.md	2026-11-19 19:02:05.185633370 +0000
+@@ -1,8 +1,8 @@
+ # Pre-registration — E1: past |TFR error| vs future |TFR error| given UN PI width
+ 
+ **Product:** `wpp-tfr-error-table` (DEPTH paper groundwork, internal only)
+-**Test:** E1 only. This document is hashed before any official E1 run. No edits after the hash without a logged v2 amendment.
+-**Written:** 2026-11-19, America/New_York.
++**Test:** E1 only. This document is hashed before any official E1 run. No edits after the hash without a logged amendment.
++**Written:** 2026-11-19, America/New_York. **Manifest v2** (v1 was `504ac5bfd44f484581779d82d984a83db3e82a17b74a4fd62099217964bee759`; v1→v2 diff is logged next to this file).
+ **Budget:** $0. Free public data only. Single-core, `nice -n 19`, outside `cpu.lock`. `OMP_NUM_THREADS=1` in any official invocation.
+ 
+ ## Question
+@@ -13,33 +13,70 @@
+ 
+ The **partial Spearman rank correlation** of **future absolute signed error** `|e_F2|` with **past absolute signed error** `|e_F1|`, controlling for **`log(WPP 2019 80% TFR prediction-interval width)`** for the **five-year period 2020-2025**.
+ 
+-Procedure, frozen:
++**Why |error| stays primary:** the question is about miss size versus the UN’s stated uncertainty, so magnitude is the right estimand. The signed-error co-headline covers direction. **Disclosure (already seen):** gate-zero signed partial persistence of e_F1 vs e_F2 given recency and TFR level was **0.7033 [0.6032, 0.7861]**, n = 196. That signed persistence mechanically implies some |e| persistence. The new, unseen quantity is the **width-controlled** |e| partial.
++
++Procedure, frozen, and implemented in the hashed official path (`depth_e1.partial`, `depth_e1.analyze`, `scripts/run_official.py`):
+ 
+ 1. Rank `|e_F1|`, `|e_F2|`, and `log(width_80)` separately (average ranks for ties, 1-based).
+ 2. Residualize the ranks of `|e_F1|` and of `|e_F2|` on an intercept plus the rank of the control (ordinary least squares). A constant control column is dropped.
+ 3. The estimand is the Pearson correlation of those two residual series.
++4. Country bootstrap (B = 5,000, seed 20261119) resamples countries with replacement and **recomputes ranks and residualization on each draw**. 95% CI = NumPy `percentile` linear interpolation at 2.5 and 97.5. SE_boot is the sample standard deviation (ddof=1) of the B replicates.
+ 
+ **PI width, exact:** from the on-disk CRAN package `wpp2019` (version 1.1-1), files `tfrproj80u` and `tfrproj80l`, column `2020-2025`:
+ 
+ `width_80 = tfrproj80u(2020-2025) − tfrproj80l(2020-2025)`.
+ 
+-`log` is the natural logarithm. Countries with non-positive or missing width are dropped and counted. Presence check (pre-hash, no errors): every country with `country_code < 900` in those tables has `width_80 > 0`.
++`log` is the natural logarithm. Countries with non-positive or missing width are dropped and counted. Presence check (no F2 errors): every country with `country_code < 900` in those tables has `width_80 > 0`. Planned n = 200.
+ 
+ This width is the UN 80% interval around the **same vintage and horizon** as the future forecast (WPP 2019 medium projection of 2020-2025). The 2019 vintage predates the F2 realized years 2021–2023. It is not a WPP 2022/2024 interval.
+ 
+-**Labeled limitation:** the published interval is a five-year (2020-2025) PI; F2 realized TFR is the three-year mean of WPP 2024 annual `est` for 2021, 2022, and 2023. E1 uses the published 5-year PI, not a 3-year interval the 2019 package does not contain.
++**80% vs 95% width is moot for a rank-based partial.** Computed from the same on-disk wpp2019 tables (no errors): across 201 countries with `country_code < 900`, Spearman(width_80, width_95) for 2020-2025 is **0.9984**, and the 95/80 ratio ranges from 1.503 to 1.674 (median 1.535). A 95% width partial is still emitted as a labeled sensitivity, **not** as a robustness check.
++
++**Labeled limitation:** the published interval is a five-year (2020-2025) PI; F2 realized TFR is the three-year mean of WPP 2024 annual `est` for 2021, 2022, and 2023. E1 uses the published 5-year PI.
++
++**Optional sensitivity, not the call:** Spearman of `|e_F1| / w_F1` vs `|e_F2| / w_F2`, where `w_F1` is the WPP 2017 80% width for 2015-2020 and `w_F2` is the WPP 2019 80% width for 2020-2025.
+ 
+ ## Decision rule
+ 
+-Implemented only in `depth_e1.decide.decide` and unit-tested.
++Implemented only in `depth_e1.decide.decide` and `apply_shared_revision_qualifier`, and unit-tested.
+ 
+ - **KILL** if the country-bootstrap 95% CI **lower bound** on the primary partial ρ is **< 0.1**.
+ - **GO** otherwise, including exact equality `lo == 0.1`.
+ - **NOT_EVALUABLE** if `n < 100` or the lower bound is missing or non-finite.
+ 
+-No ITERATE arm is registered. Co-headlines and sensitivities do not change the call.
++**KILL wording:** KILL means **“residual persistence ≥ 0.1 not shown at n=200”**, not “no persistence”.
++
++The 0.1 line is set by meaning (any non-trivial leftover persistence) and is **not** rescaled to the MDE.
++
++### Downgrade-only qualifier (cannot upgrade)
++
++F1 and F2 realized values both come from WPP 2024. For countries without data after 2020, 2021–23 figures are largely model nowcasts, so |e_F2| can partly measure WPP-to-WPP model drift, and data availability can drive both |errors|.
++
++If the **primary** is **GO**, but the partial of `|e_F2|` on `|e_F1|` given **`log(width_80)` and the revision term** has CI-lo **< 0.1**, the verdict is **GO_QUALIFIED_SHARED_REVISION**. That qualifier travels with every statement of the result. This arm cannot upgrade a KILL or a NOT_EVALUABLE. If the qualifier itself is not evaluable, the primary verdict is left unchanged.
++
++The revision term is WPP 2024 (2016–2020 annual mean) minus WPP 2022 5-year 2015-2020, as in gate zero.
++
++### Descriptive recency strata (not the call)
++
++Report the primary partial within strata of gate-zero “years since last census or included DHS” (as-of 2019-07-01), split at the **median** years-since in the primary sample, with n per stratum. These are descriptive. They do not change the call. Primary E1 still does **not** drop countries that lack recency.
+ 
+-**Power-screen disclosure (not a change to the line):** `tools/power_screen.py` was run outcome-blind before this hash, with n = 200 and SE = 1/sqrt(n − 4) = 0.071429. MDE (2.8 × SE) = 0.200 vs the 0.1 line, factor 2.00, tool verdict **RESCOPE** (suggested line 0.2). The assigned KILL line of 0.1 is kept in this v1 prereg. Under the registered rule, a Wald simulation gives P(GO | true ρ = 0.1) ≈ 0.025; 80% power is near a true partial of about 0.30. A threshold change would be a hashed v2 amendment before any official run.
++No ITERATE arm is registered. Co-headlines and sensitivities do not change the call except for the downgrade-only qualifier above.
++
++## Power screen and SE_boot (outcome-blind; no F2)
++
++v1 used a Fisher-z SE = 1/sqrt(n − 4) = 0.071429 (rounded 0.0714 in the B2 ratio). MDE (2.8 × SE) = 0.200 vs the 0.1 line; tool verdict was RESCOPE. The line was not changed.
++
++**v2 SE_boot (registered country bootstrap, seen pair, no F2):** partial Spearman of **|e_S1| vs |e_S2| given log(WPP 2015 80% TFR PI width for 2015-2020)** — the already-seen screen pair, same-vintage width for the later screen window. B = 5,000, seed 20261119, SE = sd of the bootstrap replicates (ddof=1).
++
++- n = 195
++- partial ρ = 0.3261, CI [0.1847, 0.4551]
++- **SE_boot = 0.06937**
++- **SE_boot / 0.0714 = 0.972**, which is **not** > 1.25
++- The OC was **not** re-run. The v1 Wald P(GO) figures under the registered rule still apply at SE ≈ 0.07: P(GO) ≈ 0.025 / 0.29 / 0.80 at true ρ = 0.1 / 0.2 / 0.3.
++
++The seen-pair leftover |e| partial (CI-lo 0.18) is a **seen** calibration of the estimator, not the E1 call. It supports treating a true residual of about 0.3 as plausible.
++
++**Pre-run (allowed; uses F1 + width only, no F2):** Spearman of `|e_F1|` vs log(WPP 2017 80% width for 2015-2020) = **0.2204**, n = 200. The UN’s 2017 intervals already widen somewhat with past |error|, but the association is modest, not large enough that the width control would be expected to absorb all persistence by itself. This number is disclosed before any official F2 run.
+ 
+ ## Windows (same definitions as the parent product and gate zero)
+ 
+@@ -52,55 +89,52 @@
+ 
+ F2’s realized years were not used in F1 or in the parent screen. F1 shares the screen S2 realized years (2016–2020); that is disclosed. The official script rebuilds errors from the feeder after unlock; it does not read packaged `lookup.csv` or `heldout_pairs.csv`.
+ 
+-Primary E1 does **not** require the gate-zero recency control and does **not** drop the four countries that lacked a pre-2019 census or included DHS.
+-
+-## Shared-revision co-headline
++## Shared-revision signed co-headline
+ 
+-Partial Spearman of **signed** e_F1 and e_F2 given the revision term (WPP 2024 2016–2020 annual mean minus WPP 2022 5-year estimate of 2015-2020), same B and seed as the primary. This is a co-headline, not the call. Gate-zero official / earlier post-hoc figures (about 0.60 [0.46, 0.72]) are already seen and are not the E1 official number.
++Partial Spearman of **signed** e_F1 and e_F2 given the revision term, same B and seed as the primary. Co-headline, not the call. Gate-zero official / earlier post-hoc figures (about 0.60 [0.46, 0.72]) are already seen and are not the E1 official number.
+ 
+-Sensitivity (not the call): partial of `|e_F2|` on `|e_F1|` given `log(width_80)` and the revision term.
++The **|e|** partial given width **and** the revision term is the downgrade-only qualifier, not a second headline claim.
+ 
+ ## What is not a headline
+ 
+ The non-independent **e_F1 vs e_S2** correlation is **dropped from every headline**. It may be emitted only as a diagnostic flag (`not_independently_held_out` if |ρ| ≥ 0.7). Spearman of e_F2 with e_S1 or e_S2 may be logged the same way and is not a headline.
+ 
+-## Bootstrap and seed
+-
+-Country bootstrap, B = **5,000**, seed **20261119** (`numpy.random.default_rng`), resample countries with replacement, **recompute ranks and residualization on each draw**. 95% CI = the 2.5 and 97.5 percentiles with NumPy’s linear interpolation (`np.percentile`). The same B and seed are used for the raw Spearman of `|e_F1|` vs `|e_F2|`, the width-only (non-partial) comparisons that are logged, and the revision co-headline.
+-
+ ## Code-enforced blindness
+ 
+-No future-window (F2) signed or absolute error is computed, written, or printed until `depth_e1/MANIFEST.sha256` verifies. `future_window_frame` raises `BlindnessError` unless `official_unlocked()` is true. `scripts/run_official.py --official` refuses (exit 3) if the manifest is missing or does not verify; without `--official` it refuses (exit 2). PI widths, presence counts, past-window errors, and the revision term are allowed before the hash because they do not form e_F2. Unit tests and any power/OC script do not call the unlocked F2 path on real outcomes.
++No future-window (F2) signed or absolute error is computed, written, or printed until `depth_e1/MANIFEST.sha256` verifies. `depth_e1.wpp_io.future_window_frame` raises `BlindnessError` unless `official_unlocked()` is true; when unlocked it computes the registered F2 subtraction from the feeder. `scripts/run_official.py --official` refuses (exit 3) if the manifest is missing or does not verify; without `--official` or `--synthetic` it refuses (exit 2). `--synthetic` never loads real F2. PI widths, presence counts, past-window and screen errors, the revision term, SE_boot on the seen pair, and the pre-run |e_F1|–width Spearman are allowed before the hash.
+ 
+ ## Manifest
+ 
+-`scripts/write_manifest.py` writes `depth_e1/MANIFEST.sha256` as full-file SHA-256 of **E1_PREREG.md** (product-root file, included in the hash list) and every regular file under **depth_e1/src**, **depth_e1/scripts**, and **depth_e1/tests** (excluding `__pycache__`). DEPTH_PLAN.md, data, outputs, and the manifest file itself are not hashed. This is **manifest v1**. If Critic requires changes, re-hash as **v2** with a logged diff **before** any official run. The official path is **not** run in the v1 step.
++`scripts/write_manifest.py` writes `depth_e1/MANIFEST.sha256` as full-file SHA-256 of **E1_PREREG.md** and every regular file under **depth_e1/src**, **depth_e1/scripts**, and **depth_e1/tests** (excluding `__pycache__`). DEPTH_PLAN.md, data, outputs, the v1→v2 diff, and the manifest file itself are not hashed. This is **manifest v2**. If further changes are required, re-hash as v3 with a logged diff **before** any official run.
+ 
+ ## Unit tests
+ 
+-Must include, and must pass after the v1 hash (and before any official run):
++Must include, and must pass after the v2 hash (and before any official run):
+ 
+ - `decide()` **best-case passes** (including `lo == 0.1` → GO) and **near-miss fails** (`lo == 0.099` → KILL), plus null KILL and NOT_EVALUABLE.
+-- Official path refuses without a verified manifest; future-window errors refuse when locked.
++- Qualifier is downgrade-only: GO + qualifier lo < 0.1 → GO_QUALIFIED_SHARED_REVISION; KILL cannot be upgraded.
++- Partial Spearman: known residual correlation, average ties, constant control equals Spearman, seed-reproducible bootstrap, ranks recomputed each draw.
++- End-to-end dry run on a **synthetic** F2 (no real outcome): strong ρ yields GO; ρ = 0 yields KILL.
++- Official path refuses without a verified manifest; `future_window_frame` refuses when locked. Toy-feeder arithmetic may be checked with `require_unlock=False`.
+ - Manifest lists E1_PREREG + src + scripts + tests, and not DEPTH_PLAN, data/, or outputs/.
+ 
+ ## Emissions (every number the official script will print, when later run once)
+ 
+-Verdict; primary partial ρ, CI, n, B, seed; raw Spearman of `|e_F1|` vs `|e_F2|` and CI; Spearman of `|e_F1|` with `log(width_80)` and of `|e_F2|` with `log(width_80)` (does the UN PI already widen with past |error|? — descriptive, not the call); 95% PI-width partial (sensitivity); revision co-headline partial and CI; |error| partial given width and revision; n dropped for missing width; width summaries; presence counts; code remap; manifest hash; `future_errors_loaded`; CPU seconds. Diagnostic held-out flags only, not headlines.
++Verdict (including GO_QUALIFIED_SHARED_REVISION when it fires) and the primary `decide()` call; the KILL wording; primary partial ρ, CI, SE, n, B, seed; raw Spearman of `|e_F1|` vs `|e_F2|` and CI; Spearman of `|e_F1|` with `log(width_80)` and of `|e_F2|` with `log(width_80)`; 95% PI-width partial (labeled, not a robustness check); PI-scaled |e|/width Spearman; signed revision co-headline partial and CI; |error| partial given width and revision (qualifier); recency-stratum partials and n at/above the years-since median; n dropped for missing width; width summaries; presence counts; code remap; 80-vs-95 width Spearman (descriptive); manifest hash; `future_errors_loaded`; CPU seconds. Diagnostic held-out flags only, not headlines.
+ 
+ ## Sources for the PI tables and the model (opened)
+ 
+-- On-disk `wpp2019` 1.1-1 (and `wpp2010` / `wpp2012` / `wpp2015` / `wpp2017` for the vintage feasibility check) under `/workspace/lab/i10_fertility_rebound/data/wpp_old/`.
+-- Alkema et al. (2011), *Demography* 48:815–839, opened on disk (`data/raw/lit/alkema2011.txt`), the Bayesian hierarchical TFR model.
+-- Raftery et al. (2012), *PNAS* 109:13915–13921, opened at PMC3435191, out-of-sample PI coverage.
++- On-disk `wpp2019` 1.1-1 (and `wpp2010` / `wpp2012` / `wpp2015` / `wpp2017` for vintage feasibility and the seen-pair / pre-run widths) under `/workspace/lab/i10_fertility_rebound/data/wpp_old/`.
++- Alkema et al. (2011), *Demography* 48:815–839, opened on disk (`data/raw/lit/alkema2011.txt`).
++- Raftery et al. (2012), *PNAS* 109:13915–13921, opened at PMC3435191.
+ - WPP medium-variant TFR vintages already on disk: `wpp_vintages_tfr_medium_long.csv.gz`.
+ 
+-Prior-art narrative and the full citation list live in `DEPTH_PLAN.md` (not hashed). This prereg does not claim that no unopened paper exists; it claims that none of the sources opened for the plan already ran this residual-persistence-given-width test.
++Prior-art narrative lives in `DEPTH_PLAN.md` (not hashed).
+ 
+ ## Wrong-reason artifact this test is built to address
+ 
+-Apparent persistence of |error| is only “the UN already knew those countries were uncertain, and said so with a wider PI.” The primary control is `log(width_80)`. Shared WPP 2024 realized revisions remain a co-headline confound for signed errors.
++Apparent persistence of |error| is only “the UN already knew those countries were uncertain, and said so with a wider PI.” The primary control is `log(width_80)`. Shared WPP 2024 realized revisions can still induce |e| persistence; that is the downgrade-only qualifier.
+ 
+ ## What this test is not
+ 
+-Not a claim that WPP is inaccurate. Not a public product. Not a test of a new window pair. Not a screen or gate-zero re-run. Not an invitation to switch the PI vintage to 2022/2024, to headline e_F1/e_S2, or to loosen 0.1 after seeing the official score.
++Not a claim that WPP is inaccurate. Not a public product. Not a test of a new window pair. Not a screen or gate-zero re-run. Not an invitation to switch the PI vintage to 2022/2024, to headline e_F1/e_S2, to treat the 95% width as a robustness check, or to loosen 0.1 after seeing the official score.
+
+======== src/ ========
+diff -ru --exclude __pycache__ --exclude '*.pyc' /tmp/e1_v1_snap/src/depth_e1/__init__.py /workspace/lab/products/wpp-tfr-error-table/depth_e1/src/depth_e1/__init__.py
+--- /tmp/e1_v1_snap/src/depth_e1/__init__.py	2026-11-19 18:54:48.710922290 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e1/src/depth_e1/__init__.py	2026-11-19 19:00:22.178881539 +0000
+@@ -1,5 +1,5 @@
+ """E1: past |TFR error| vs future |TFR error| given UN PI width."""
+ 
+-from depth_e1.decide import decide
++from depth_e1.decide import apply_shared_revision_qualifier, decide
+ 
+-__all__ = ["decide"]
++__all__ = ["decide", "apply_shared_revision_qualifier"]
+Only in /workspace/lab/products/wpp-tfr-error-table/depth_e1/src/depth_e1: analyze.py
+diff -ru --exclude __pycache__ --exclude '*.pyc' /tmp/e1_v1_snap/src/depth_e1/constants.py /workspace/lab/products/wpp-tfr-error-table/depth_e1/src/depth_e1/constants.py
+--- /tmp/e1_v1_snap/src/depth_e1/constants.py	2026-11-19 18:54:48.714922241 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e1/src/depth_e1/constants.py	2026-11-19 18:59:02.055852418 +0000
+@@ -9,28 +9,46 @@
+ SRC_ROOT = Path(__file__).resolve().parents[1]
+ MANIFEST_PATH = ROOT / "MANIFEST.sha256"
+ E1_PREREG_PATH = PRODUCT_ROOT / "E1_PREREG.md"
++GATE0_SRC = PRODUCT_ROOT / "depth_gate0" / "src"
+ 
+ WPP_FEEDER = Path(
+     "/workspace/lab/i10_fertility_rebound/data/wpp_vintages_tfr_medium_long.csv.gz"
+ )
+-WPP2019_DATA = Path("/workspace/lab/i10_fertility_rebound/data/wpp_old/wpp2019/data")
++WPP_OLD = Path("/workspace/lab/i10_fertility_rebound/data/wpp_old")
++WPP2019_DATA = WPP_OLD / "wpp2019" / "data"
+ 
+ BOOTSTRAP_B = 5000
+ BOOTSTRAP_SEED = 20261119
+ MIN_N = 100
+ KILL_LO_THRESHOLD = 0.1  # KILL if primary partial-rho CI-lo is < 0.1
++FISHER_Z_SE_REF = 0.0714  # v1 planning SE; B2 compares SE_boot to this
++SE_BOOT_OC_RATIO = 1.25
+ 
+-# Future/past windows (same as parent product)
+ F1_VINTAGE = 2017
+ F1_PERIOD = "2015-2020"
+ F1_REALIZED_YEARS = (2016, 2017, 2018, 2019, 2020)
+ F2_VINTAGE = 2019
+ F2_PERIOD = "2020-2025"
+ F2_REALIZED_YEARS = (2021, 2022, 2023)
++SCREEN_S1_VINTAGE = 2010
++SCREEN_S1_PERIOD = "2010-2015"
++SCREEN_S1_REALIZED_YEARS = (2011, 2012, 2013, 2014, 2015)
++SCREEN_S2_VINTAGE = 2015
++SCREEN_S2_PERIOD = "2015-2020"
++SCREEN_S2_REALIZED_YEARS = (2016, 2017, 2018, 2019, 2020)
+ REALIZED_VINTAGE = 2024
+ REVISION_OLD_VINTAGE = 2022
+ REVISION_OLD_PERIOD = "2015-2020"
+ COUNTRY_CODE_MAX = 900
++
++# Primary PI: WPP 2019 80% TFR width for the F2 horizon
+ PI_PERIOD = "2020-2025"
+ PI_VINTAGE = 2019
++PI_LEVEL = 80
++# Seen-pair / pre-run PI horizons
++PI_F1_VINTAGE = 2017
++PI_F1_PERIOD = "2015-2020"
++PI_S2_VINTAGE = 2015
++PI_S2_PERIOD = "2015-2020"
++
+ HELD_OUT_FLAG_RHO = 0.7
+diff -ru --exclude __pycache__ --exclude '*.pyc' /tmp/e1_v1_snap/src/depth_e1/decide.py /workspace/lab/products/wpp-tfr-error-table/depth_e1/src/depth_e1/decide.py
+--- /tmp/e1_v1_snap/src/depth_e1/decide.py	2026-11-19 18:54:48.714922241 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e1/src/depth_e1/decide.py	2026-11-19 18:59:02.055852418 +0000
+@@ -1,4 +1,4 @@
+-"""Pure decision rule for E1."""
++"""Pure decision rule for E1, plus the downgrade-only qualifier."""
+ 
+ from __future__ import annotations
+ 
+@@ -6,10 +6,13 @@
+ 
+ 
+ def decide(lo: float | None, n: int, min_n: int = MIN_N, threshold: float = KILL_LO_THRESHOLD) -> str:
+-    """KILL if the partial-ρ CI lower bound is < threshold; otherwise GO.
++    """KILL if the primary partial-ρ CI lower bound is < threshold; otherwise GO.
+ 
+     NOT_EVALUABLE if n < min_n or lo is not a finite number.
+     Exact equality lo == threshold is GO.
++
++    KILL means residual persistence ≥ threshold was not shown at this n,
++    not that there is no persistence.
+     """
+     if n < min_n:
+         return "NOT_EVALUABLE"
+@@ -24,3 +27,32 @@
+     if x < threshold:
+         return "KILL"
+     return "GO"
++
++
++def apply_shared_revision_qualifier(
++    primary_verdict: str,
++    qualifier_lo: float | None,
++    n_qual: int,
++    min_n: int = MIN_N,
++    threshold: float = KILL_LO_THRESHOLD,
++) -> str:
++    """Downgrade-only: GO → GO_QUALIFIED_SHARED_REVISION if qualifier CI-lo < threshold.
++
++    Cannot upgrade KILL or NOT_EVALUABLE. If the qualifier itself is not
++    evaluable, the primary verdict is left unchanged.
++    """
++    if primary_verdict != "GO":
++        return primary_verdict
++    if n_qual < min_n:
++        return primary_verdict
++    if qualifier_lo is None:
++        return primary_verdict
++    try:
++        x = float(qualifier_lo)
++    except (TypeError, ValueError):
++        return primary_verdict
++    if x != x or x in (float("inf"), float("-inf")):
++        return primary_verdict
++    if x < threshold:
++        return "GO_QUALIFIED_SHARED_REVISION"
++    return "GO"
+diff -ru --exclude __pycache__ --exclude '*.pyc' /tmp/e1_v1_snap/src/depth_e1/errors_guard.py /workspace/lab/products/wpp-tfr-error-table/depth_e1/src/depth_e1/errors_guard.py
+--- /tmp/e1_v1_snap/src/depth_e1/errors_guard.py	2026-11-19 18:54:48.714922241 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e1/src/depth_e1/errors_guard.py	2026-11-19 18:59:26.731553415 +0000
+@@ -1,25 +1,5 @@
+-"""Future-window errors are locked until the manifest verifies."""
++"""Blindness guard. The official future-window loader lives in wpp_io."""
+ 
+-from __future__ import annotations
++from depth_e1.wpp_io import BlindnessError, future_window_frame
+ 
+-from depth_e1.manifest import official_unlocked
+-
+-
+-class BlindnessError(Exception):
+-    """Raised if a future-window error is requested before the manifest verifies."""
+-
+-
+-def future_window_frame(*_args, require_unlock: bool = True, **_kwargs):
+-    """Refuse to compute F2 / |e_F2| unless the manifest verifies.
+-
+-    The official runner, after unlock, may later replace or extend this
+-    function. v1 must not compute future-window errors at all.
+-    """
+-    if require_unlock and not official_unlocked():
+-        raise BlindnessError(
+-            "future-window errors are not computed before the manifest verifies"
+-        )
+-    raise BlindnessError(
+-        "future-window errors are not computed in the v1 package; "
+-        "the official E1 run has not been authorized"
+-    )
++__all__ = ["BlindnessError", "future_window_frame"]
+diff -ru --exclude __pycache__ --exclude '*.pyc' /tmp/e1_v1_snap/src/depth_e1/manifest.py /workspace/lab/products/wpp-tfr-error-table/depth_e1/src/depth_e1/manifest.py
+--- /tmp/e1_v1_snap/src/depth_e1/manifest.py	2026-11-19 18:54:48.714922241 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e1/src/depth_e1/manifest.py	2026-11-19 19:00:22.198881297 +0000
+@@ -56,7 +56,7 @@
+ 
+ def render_manifest(root: Path | None = None) -> str:
+     root = root or ROOT
+-    lines = ["# sha256  relative_path  (manifest v1)"]
++    lines = ["# sha256  relative_path  (manifest v2)"]
+     for p in iter_hashed_files(root):
+         lines.append(f"{sha256_file(p)}  {_rel(p, root)}")
+     lines.append("")
+Only in /workspace/lab/products/wpp-tfr-error-table/depth_e1/src/depth_e1: names.py
+Only in /workspace/lab/products/wpp-tfr-error-table/depth_e1/src/depth_e1: partial.py
+Only in /workspace/lab/products/wpp-tfr-error-table/depth_e1/src/depth_e1: pi.py
+Only in /workspace/lab/products/wpp-tfr-error-table/depth_e1/src/depth_e1: wpp_io.py
+
+======== scripts/ ========
+diff -ru --exclude __pycache__ --exclude '*.pyc' /tmp/e1_v1_snap/scripts/run_official.py /workspace/lab/products/wpp-tfr-error-table/depth_e1/scripts/run_official.py
+--- /tmp/e1_v1_snap/scripts/run_official.py	2026-11-19 18:54:48.718922193 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e1/scripts/run_official.py	2026-11-19 19:00:22.182881491 +0000
+@@ -1,37 +1,69 @@
+ #!/usr/bin/env python3
+-"""Official E1 runner. Refuses unless the manifest verifies.
++"""Official E1 runner and synthetic dry run.
+ 
+-v1 does not compute future-window errors even after a valid hash:
+-the official run is not authorized in this step. The script still
+-enforces the pre-hash refuse path used by the tests.
++--official requires a verified manifest and then computes real F2 errors.
++Do not invoke --official until an official run is authorized.
++
++--synthetic never loads real F2 errors and does not require a manifest.
+ """
+ 
+ from __future__ import annotations
+ 
+ import argparse
++import json
+ import sys
++import time
+ from pathlib import Path
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ sys.path.insert(0, str(ROOT / "src"))
+ 
++from depth_e1.constants import BOOTSTRAP_B, BOOTSTRAP_SEED  # noqa: E402
+ from depth_e1.manifest import official_unlocked, verify_manifest  # noqa: E402
+-from depth_e1.errors_guard import BlindnessError, future_window_frame  # noqa: E402
++from depth_e1.wpp_io import BlindnessError  # noqa: E402
++
++
++def _json_default(o):
++    if hasattr(o, "isoformat"):
++        return o.isoformat()
++    raise TypeError(type(o))
+ 
+ 
+ def main(argv: list[str] | None = None) -> int:
+     p = argparse.ArgumentParser()
+     p.add_argument("--official", action="store_true")
++    p.add_argument("--synthetic", action="store_true", help="Dry run with synthetic F2; no real F2")
++    p.add_argument("--rho", type=float, default=0.6, help="Target residual correlation for --synthetic")
++    p.add_argument("--B", type=int, default=BOOTSTRAP_B)
++    p.add_argument("--seed", type=int, default=BOOTSTRAP_SEED)
++    p.add_argument("--out", type=Path, default=None)
+     args = p.parse_args(argv)
+ 
+-    if not args.official:
++    if args.synthetic and args.official:
++        print("refusing: --synthetic and --official are mutually exclusive", file=sys.stderr)
++        return 2
++
++    if not args.official and not args.synthetic:
+         print(
+-            "refusing: pass --official after the manifest is written and verified, "
+-            "and only when an official E1 run has been authorized",
++            "refusing: pass --official after the manifest is verified "
++            "(authorized official run only), or --synthetic for a dry run",
+             file=sys.stderr,
+         )
+         return 2
+ 
++    if args.synthetic:
++        from depth_e1.analyze import synthetic_numbers
++
++        t0 = time.perf_counter()
++        numbers, _panel = synthetic_numbers(rho=args.rho, B=args.B, seed=args.seed)
++        numbers["cpu_s"] = time.perf_counter() - t0
++        text = json.dumps(numbers, indent=2, sort_keys=True, default=_json_default)
++        if args.out:
++            args.out.parent.mkdir(parents=True, exist_ok=True)
++            args.out.write_text(text, encoding="utf-8")
++        print(text)
++        return 0
++
+     ok, issues, digest = verify_manifest()
+     if not ok or not official_unlocked():
+         print("official path refused: manifest does not verify", file=sys.stderr)
+@@ -39,14 +71,21 @@
+             print(" ", i, file=sys.stderr)
+         return 3
+ 
+-    # Hash is valid, but this v1 step must not compute F2 errors.
++    from depth_e1.analyze import official_numbers
++
++    t0 = time.perf_counter()
+     try:
+-        future_window_frame(require_unlock=True)
++        numbers, panel = official_numbers(B=args.B, seed=args.seed)
+     except BlindnessError as exc:
+-        print(f"official E1 run blocked (no future-window errors in this step): {exc}")
+-        print(f"manifest_hash={digest}")
+-        print("future_errors_loaded=false")
+-        return 4
++        print(f"official path refused: {exc}", file=sys.stderr)
++        return 3
++    numbers["cpu_s"] = time.perf_counter() - t0
++    numbers["manifest_hash"] = digest
++    text = json.dumps(numbers, indent=2, sort_keys=True, default=_json_default)
++    out = args.out or (ROOT / "outputs" / "official.json")
++    out.parent.mkdir(parents=True, exist_ok=True)
++    out.write_text(text, encoding="utf-8")
++    print(text)
+     return 0
+ 
+ 
+Only in /workspace/lab/products/wpp-tfr-error-table/depth_e1/scripts: run_se_boot.py
+diff -ru --exclude __pycache__ --exclude '*.pyc' /tmp/e1_v1_snap/scripts/write_manifest.py /workspace/lab/products/wpp-tfr-error-table/depth_e1/scripts/write_manifest.py
+--- /tmp/e1_v1_snap/scripts/write_manifest.py	2026-11-19 18:54:48.718922193 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e1/scripts/write_manifest.py	2026-11-19 19:00:22.198881297 +0000
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Write the v1 full-file sha256 manifest and print its file hash."""
++"""Write the v2 full-file sha256 manifest and print its file hash."""
+ 
+ from __future__ import annotations
+ 
+@@ -19,7 +19,7 @@
+     print(path.read_text(encoding="utf-8"))
+     print(f"manifest_path={path}")
+     print(f"manifest_hash={digest}")
+-    print(f"manifest_version=v1")
++    print(f"manifest_version=v2")
+     print(f"verify_ok={ok}")
+     if issues:
+         print("issues:")
+
+======== tests/ ========
+diff -ru --exclude __pycache__ --exclude '*.pyc' /tmp/e1_v1_snap/tests/test_blindness.py /workspace/lab/products/wpp-tfr-error-table/depth_e1/tests/test_blindness.py
+--- /tmp/e1_v1_snap/tests/test_blindness.py	2026-11-19 18:54:48.722922145 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e1/tests/test_blindness.py	2026-11-19 19:00:54.882485258 +0000
+@@ -1,20 +1,57 @@
+-"""Official path refuses without a verified manifest; no F2 error is computed."""
++"""Official path refuses without a verified manifest; no real F2 is computed when locked."""
+ 
+ import sys
+ 
++import numpy as np
++import pandas as pd
+ import pytest
+ 
+ from depth_e1.constants import ROOT
+-from depth_e1.errors_guard import BlindnessError, future_window_frame
+ from depth_e1.manifest import verify_manifest
++from depth_e1.wpp_io import BlindnessError, future_window_frame
+ 
+ SCRIPTS = ROOT / "scripts"
+ 
+ 
+ def test_future_window_refuses_without_unlock(monkeypatch):
+-    monkeypatch.setattr("depth_e1.errors_guard.official_unlocked", lambda: False)
++    monkeypatch.setattr("depth_e1.wpp_io.official_unlocked", lambda: False)
++    toy = pd.DataFrame(
++        {
++            "name": ["A"],
++            "country_code": [1],
++            "vintage": [2019],
++            "kind": ["proj"],
++            "period": ["2020-2025"],
++            "tfr": [2.0],
++        }
++    )
+     with pytest.raises(BlindnessError, match="before the manifest verifies"):
+-        future_window_frame(require_unlock=True)
++        future_window_frame(toy, require_unlock=True)
++
++
++def test_future_window_arithmetic_on_toy_without_unlock():
++    """require_unlock=False exercises the official subtraction on a toy feeder, not real F2."""
++    rows = []
++    for year, tfr, kind, vintage, period in [
++        (None, 3.0, "proj", 2019, "2020-2025"),
++        (2021, 2.0, "est", 2024, "2021"),
++        (2022, 2.0, "est", 2024, "2022"),
++        (2023, 2.0, "est", 2024, "2023"),
++    ]:
++        rows.append(
++            {
++                "name": "Toy",
++                "country_code": 1,
++                "vintage": vintage,
++                "kind": kind,
++                "period": period,
++                "tfr": tfr,
++            }
++        )
++    df = pd.DataFrame(rows)
++    out = future_window_frame(df, require_unlock=False)
++    assert len(out) == 1
++    assert abs(float(out.iloc[0]["e_future"]) - 1.0) < 1e-12  # 3.0 - 2.0
+ 
+ 
+ def test_run_official_without_flag_refuses():
+diff -ru --exclude __pycache__ --exclude '*.pyc' /tmp/e1_v1_snap/tests/test_decide.py /workspace/lab/products/wpp-tfr-error-table/depth_e1/tests/test_decide.py
+--- /tmp/e1_v1_snap/tests/test_decide.py	2026-11-19 18:54:48.722922145 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e1/tests/test_decide.py	2026-11-19 19:00:54.882485258 +0000
+@@ -1,12 +1,12 @@
+-"""Best-case passes, near-miss fails, null KILL, exact threshold GO."""
++"""Best-case passes, near-miss fails, null KILL, exact threshold GO, qualifier."""
+ 
+ from depth_e1.constants import KILL_LO_THRESHOLD, MIN_N
+-from depth_e1.decide import decide
++from depth_e1.decide import apply_shared_revision_qualifier, decide
+ 
+ 
+ def test_best_case_passes():
+     assert decide(0.50, n=200) == "GO"
+-    assert decide(0.10, n=200) == "GO"  # exact threshold is GO
++    assert decide(0.10, n=200) == "GO"
+     assert decide(KILL_LO_THRESHOLD, n=200) == "GO"
+ 
+ 
+@@ -32,3 +32,18 @@
+ def test_min_n_boundary():
+     assert decide(0.5, n=MIN_N) == "GO"
+     assert decide(0.05, n=MIN_N) == "KILL"
++
++
++def test_qualifier_downgrade_only():
++    assert apply_shared_revision_qualifier("GO", 0.05, 200) == "GO_QUALIFIED_SHARED_REVISION"
++    assert apply_shared_revision_qualifier("GO", 0.099, 200) == "GO_QUALIFIED_SHARED_REVISION"
++    assert apply_shared_revision_qualifier("GO", 0.10, 200) == "GO"
++    assert apply_shared_revision_qualifier("GO", 0.40, 200) == "GO"
++    # cannot upgrade
++    assert apply_shared_revision_qualifier("KILL", 0.05, 200) == "KILL"
++    assert apply_shared_revision_qualifier("KILL", 0.50, 200) == "KILL"
++    assert apply_shared_revision_qualifier("NOT_EVALUABLE", 0.05, 200) == "NOT_EVALUABLE"
++    # qualifier not evaluable: leave GO unchanged
++    assert apply_shared_revision_qualifier("GO", None, 200) == "GO"
++    assert apply_shared_revision_qualifier("GO", float("nan"), 200) == "GO"
++    assert apply_shared_revision_qualifier("GO", 0.05, MIN_N - 1) == "GO"
+Only in /workspace/lab/products/wpp-tfr-error-table/depth_e1/tests: test_partial.py
+Only in /workspace/lab/products/wpp-tfr-error-table/depth_e1/tests: test_synthetic_e2e.py

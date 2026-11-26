@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lab-tfr-lookup"
+version = "0.1.0"
+description = "Internal ISO3 lookup of period-matched WPP medium-variant TFR forecast errors (lab artifact)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+tfr-lookup = "tfr_lookup.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tfr_lookup = ["data/lookup.csv", "data/meta.json", "data/trust_tiers.csv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

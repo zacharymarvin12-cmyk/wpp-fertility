@@ -1,0 +1,5 @@
+# Exact versions of the interpreter that produced every shipped output (system /usr/bin/python3 = CPython 3.13.5, Debian 13):
+# numpy 2.5.5, pandas 2.3.3 (code imports), pytest 8.3.4 (tests). Everything else the code uses is stdlib.
+numpy==2.5.5
+pandas==2.3.3
+pytest==8.3.4

@@ -1,0 +1,30 @@
+{
+  "window_label": "in-sample on the E1 window and the screen pair; not a new unseen-window validation",
+  "e1_raw_spearman_abs": 0.5170571203244646,
+  "e1_partial_rho": 0.5309783510734284,
+  "e1_partial_lo": 0.408297588071263,
+  "e1_partial_hi": 0.6384562882856823,
+  "e1_n": 200,
+  "e1_note": "E1 already showed that past |e_F1| ranks with future |e_F2| against WPP 2024 estimates (raw Spearman 0.517; width-controlled partial 0.531 [0.408, 0.639], n=200). The table is a tercile coarsening of that already-seen association. Both are in-sample on the same window and are not independent of E1.",
+  "s1s2_tier_spearman": 0.3614,
+  "s1s2_tier_lo": 0.2329,
+  "s1s2_tier_hi": 0.4797,
+  "s1s2_n": 195,
+  "s1s2_note": "Seen S1\u2192S2 analogue: Spearman of |e_S1| terciles with |e_S2| was 0.361 [0.233, 0.480], n=195, against WPP 2024 estimates. Non-independent of the parent screen.",
+  "s1s2_means_monotone": true,
+  "s1s2_mean_abs_t1": 0.155,
+  "s1s2_mean_abs_t2": 0.214,
+  "s1s2_mean_abs_t3": 0.392,
+  "nonmonotone_annotation": "On the seen S1\u2192S2 analogue, mean |e| was monotone across tiers (0.155 < 0.214 < 0.392). Monotonicity on the E1 window is also in-sample and is not computed in this product build (the 2021\u201323 window is not rescored here).",
+  "wording_ban": "Tiers are relative past-miss ranks against WPP 2024 estimates. Not a claim that a forecast is accurate, that a country is to be trusted absolutely, or that WPP is inaccurate.",
+  "n": 200,
+  "q1": 0.11500666666666663,
+  "q2": 0.24342666666666665,
+  "n_tier1": 67,
+  "n_tier2": 66,
+  "n_tier3": 67,
+  "code_remap": {
+    "736": 729
+  },
+  "e1_window_errors_loaded": false
+}

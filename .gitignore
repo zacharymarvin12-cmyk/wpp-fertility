@@ -1,0 +1,33 @@
+# Virtual environments
+.venv/
+venv/
+env/
+.env/
+
+# Python bytecode and test caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+.mypy_cache/
+
+# Regenerated reproduction outputs (not the shipped official JSON/CSV under
+# depth_e5_level_baseline/outputs/ or repro-bundle/**/outputs/)
+/out_rerun/
+/out/
+out_rerun/
+.bundle_trace
+
+# TeX / tectonic intermediates (the shipped PAPER.pdf is kept)
+*.aux
+*.log
+*.out
+*.toc
+*.xdv
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# OS
+.DS_Store

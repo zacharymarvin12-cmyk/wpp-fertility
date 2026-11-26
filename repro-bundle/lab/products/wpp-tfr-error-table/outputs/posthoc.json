@@ -1,0 +1,26 @@
+{
+  "label": "post-hoc, disclosure only; does not change the held-out PASS",
+  "revision_term": "WPP 2024 estimate (2016\u201320 annual mean) minus WPP 2022 5-year estimate of 2015-2020",
+  "n": 200,
+  "rho_revision_with_e_F1": -0.5854916372909323,
+  "rho_revision_with_e_F2": -0.5882654272352575,
+  "partial_spearman_eF1_eF2_given_revision": 0.6031354389062914,
+  "partial_ci95": [
+    0.46455214634658765,
+    0.7170878951427158
+  ],
+  "partial_B": 2000,
+  "partial_seed": 1,
+  "F1_rescored_vs_WPP2022_est_rho_with_e_F2": 0.5681193790740111,
+  "critic_reported": {
+    "rho_revision_with_e_F1": -0.59,
+    "rho_revision_with_e_F2": -0.59,
+    "partial": 0.6,
+    "partial_ci95": [
+      0.47,
+      0.72
+    ],
+    "F1_rescored_rho": 0.57
+  },
+  "difference": "Point estimates match after rounding (\u22120.59, 0.60, 0.57). Partial-\u03c1 CI-lo is 0.4646 vs Critic\u2019s 0.47 (0.01 at two decimals); CI-hi 0.7171 vs 0.72. Method: Spearman partial-correlation formula on ranks; bootstrap B=2000, seed 1, percentile indices int(0.025*B), int(0.975*B)."
+}

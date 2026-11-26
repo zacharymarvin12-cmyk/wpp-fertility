@@ -1,0 +1,29 @@
+{
+  "synthetic": true,
+  "n": 200,
+  "excluded_missing": 0,
+  "B": 5000,
+  "seed": 20261119,
+  "primary_partial": {
+    "rho": 0.056087932159755924,
+    "lo": -0.08271560898572214,
+    "hi": 0.1913285668332548,
+    "se": 0.06946997751234331
+  },
+  "call": "KILL",
+  "wording": "Post-hoc addendum, seen window: the |e| persistence in E1 is largely explained by TFR level; residual persistence >= 0.1 is not shown at this n once level is controlled.",
+  "delta": {
+    "rho_past": 0.0743553588839721,
+    "rho_level": 0.057453237961240126,
+    "est": 0.016902120922731974,
+    "lo": -0.16000279581653684,
+    "hi": 0.19149309554727367,
+    "label": "NO_DETECTABLE_DIFFERENCE"
+  },
+  "rho_logwidth_level": 0.8931051060933983,
+  "secondary_rel_partial": {
+    "rho": 0.06322241779633199,
+    "lo": -0.0728195933485016,
+    "hi": 0.19997568837973861
+  }
+}

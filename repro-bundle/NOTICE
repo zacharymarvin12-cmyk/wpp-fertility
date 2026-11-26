@@ -1,0 +1,41 @@
+NOTICE -- wpp-tfr paper bundle (INTERNAL ONLY; do not publish, post, or circulate outside the lab)
+
+Code licence: TBD (pending user approval).
+This covers the lab's own code: lab/products/wpp-tfr-error-table/ (frozen snapshot), repro/, tools/, run_all.sh. Until the user
+approves a licence, no right to copy, modify, or redistribute is granted outside the lab.
+
+Paper text (PAPER.md / PAPER.tex / PAPER.pdf / PAPER.txt): internal working paper of the lab, same status (TBD).
+
+Third-party data shipped in this bundle (real copies; sha256 in DATA_FROM_I10.sha256 and MANIFEST.sha256). Terms are as stated
+in the shipped files or by the publisher; check the publisher's current terms before any outside use.
+
+1. United Nations, Department of Economic and Social Affairs, Population Division (2024). World Population Prospects 2024.
+   File: lab/i10_fertility_rebound/data/raw/WPP2024_Demographic_Indicators_Medium.csv.gz
+   (https://population.un.org/wpp/ , CSV bulk download "WPP2024_Demographic_Indicators_Medium.csv.gz").
+   Licence: Creative Commons Attribution 3.0 IGO (CC BY 3.0 IGO), https://creativecommons.org/licenses/by/3.0/igo/
+   (stated in the WPP 2024 Methodology and Summary of Results reports; checked again 2026-11-23 on population.un.org).
+   Attribution: "Source: United Nations, DESA, Population Division. World Population Prospects 2024."
+2. WPP 2019 via the CRAN R package wpp2019 1.1-1 (H. Sevcikova, maintainer; data: United Nations Population Division).
+   Files: lab/i10_fertility_rebound/data/wpp_old/wpp2019/ (DESCRIPTION, LICENSE and extracted data/*.txt, *.R).
+   Licence: CC BY 3.0 IGO (the package LICENSE file, shipped).
+3. WPP 2022 via the R package wpp2022 1.1-4 (DESCRIPTION: Maintainer Hana Sevcikova; data: United Nations Population
+   Division; URL: http://population.un.org/wpp). Files: lab/i10_fertility_rebound/data/wpp2022/ (DESCRIPTION, LICENSE,
+   *.rda, tfrprojMed5_wide.csv).
+   Licence: CC BY 3.0 IGO (the package LICENSE file, shipped).
+   Flag: an earlier wording of this NOTICE named "PPgp/wpp2022 on GitHub". That provenance is not stated in the shipped
+   DESCRIPTION, so it is not recorded as verified here.
+4. WPP 2010, 2012, 2015, 2017 via the CRAN R packages wpp2010 1.2-0, wpp2012 2.2-1, wpp2015 1.1-3, wpp2017 1.2-3
+   (data: United Nations Population Division). Files: lab/i10_fertility_rebound/data/wpp_old/wpp20{10,12,15,17}/.
+   Licence as stated in each package DESCRIPTION: GPL (>= 2) (package licence; no separate LICENSE file is shipped in those
+   packages). Underlying data: United Nations, DESA, Population Division, World Population Prospects (respective revision).
+5. Derived feeder lab/i10_fertility_rebound/data/wpp_vintages_tfr_medium_long.csv.gz: built by the lab
+   (lab/i10_fertility_rebound/data/build_vintages.py) from items 1-4; it carries their terms and attributions.
+6. UN Statistics Division, "Census dates for all countries", https://unstats.un.org/unsd/demographic-social/census/censusdates/
+   (saved page, last update 03 February 2026): lab/products/wpp-tfr-error-table/depth_gate0/data/sources/unsd_censusdates.html.
+   Credit: United Nations Statistics Division. Saved for the gate-zero recency covariate only; robots.txt recorded alongside.
+7. The DHS Program, "Available Datasets", https://dhsprogram.com/data/available-datasets.cfm (saved listing page):
+   lab/products/wpp-tfr-error-table/depth_gate0/data/sources/dhs_available_datasets.html. Credit: The DHS Program (ICF).
+   Only the public listing page was saved (survey names and dates); no DHS microdata and no DHS API were used.
+   Items 6-7 are saved web pages kept for provenance; their sites' own terms apply.
+
+Prior art named in the paper (not shipped): TopDown Econ, "WPP Projection Accuracy" (https://topdownecon.com/wpp-accuracy).

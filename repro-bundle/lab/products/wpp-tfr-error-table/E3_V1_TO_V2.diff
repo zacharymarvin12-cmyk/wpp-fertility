@@ -1,0 +1,878 @@
+E3 manifest v1 → v2 diff
+Date: 2026-11-19, America/New_York
+v1 manifest hash: 6456f105aa80ef00eddffeda0d1c129b9c9b6316e78dc7a2f56845a57d4ceff5
+v2 manifest hash: 21d107b924cae31f6494e7b9394905afab121e204d41da69c836dd49d75a86c2
+
+v2 drops the 2-of-4 GO/KILL call. It reports per-area partial Spearmans with CIs and one area-label permutation heterogeneity test (range of the four large-area point partials; B=5000, seed 20261119). There is no verdict word. The 2021–23 window is labelled a secondary analysis of a seen window (same window as E1, seen in aggregate).
+Official E3 was not run. --official was not invoked after the v2 hash.
+
+======== PREREG.md ========
+--- /tmp/e3_v1_snap/PREREG.md	2026-11-19 19:22:16.226958750 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/PREREG.md	2026-11-19 19:30:10.713209231 +0000
+@@ -1,79 +1,72 @@
+-# Pre-registration — E3: robustness of leftover |TFR error| persistence across UN areas
++# Pre-registration — E3 v2: descriptive area heterogeneity on a seen window (no verdict)
+ 
+ **Product:** `wpp-tfr-error-table` (DEPTH paper groundwork, internal only)
+-**Test:** E3 only. Hashed before any official E3 run. No edits after the hash without a logged amendment.
+-**Written:** 2026-11-19, America/New_York. **Manifest v1.**
++**Analysis:** E3 only. This is a **secondary analysis of a seen window**, not a test of a new unseen window and not a GO/KILL call. Hashed before any official E3 run. No edits after the hash without a logged amendment.
++**Written:** 2026-11-19, America/New_York. **Manifest v2** (v1 was `6456f105aa80ef00eddffeda0d1c129b9c9b6316e78dc7a2f56845a57d4ceff5`).
+ **Budget:** $0. Free public data only. Single-core, `nice -n 19`, outside `cpu.lock`. `OMP_NUM_THREADS=1` in any official invocation.
+ 
+-## Question
+-
+-Is leftover country-level |TFR forecast error| persistence, after controlling for the UN’s 2019 80% PI width, a global pattern, or is it confined to one UN area? Every error is **against WPP 2024 estimates**.
++## Why this is a secondary analysis of a seen window
+ 
+-## Estimand
++E1 already unlocked and scored the window used here: WPP 2019 forecasts of 2020–25 against WPP 2024 estimates for 2021–23. The aggregate is seen (raw |e| Spearman 0.517; width-controlled partial 0.531 [0.408, 0.639], n = 200). An area split of the same window is a pre-specified **secondary analysis of a seen window**. It is labeled **“same 2021–23 window as E1 (seen in aggregate)”**.
+ 
+-The **same primary estimand as E1**, computed **within** each UN M49 area from on-disk `wpp2019` `UNlocations.txt` (`area_name`): partial Spearman of `|e_F2|` on `|e_F1|` given `log(WPP 2019 80% TFR PI width for 2020–2025)`. Procedure, B = 5,000, seed 20261119, percentile CI and SE_boot as in E1.
++The v1 2-of-4 GO/KILL rule is **dropped**. Europe and LAC MDEs are 0.48 against a 0.1 line, so that call would have been mostly about power. A KILL would have been easy to misread as “confined to one area” when the data cannot show that. This v2 has **no verdict word**.
+ 
+-- **F1:** WPP 2017 medium `proj` of 2015–2020, realized = mean of WPP 2024 annual `est` 2016–2020.
+-- **F2:** WPP 2019 medium `proj` of 2020–2025, realized = mean of WPP 2024 annual `est` 2021–2023.
++## Question
+ 
+-Universe: `country_code < 900`. Sudan 736→729 remap. Areas are attached by remapped `country_code`. Countries with no area match are counted and excluded from every area slice; they do not enter the call.
++How does leftover |TFR forecast error| persistence after the UN 2019 80% PI-width control vary across UN areas, on the same 2021–23 window as E1? Every error is **against WPP 2024 estimates**.
+ 
+-**Call areas (four large UN areas).** Presence-only planned n (F1 ∩ F2 ∩ both realized windows, no error subtraction): Africa 57, Asia 51, Europe 39, Latin America and the Caribbean 38.
++## What is reported (no decide() call)
+ 
+-**Descriptive only, not in the call:** Oceania (planned n = 13) and Northern America (planned n = 2).
++1. **Per-area partials with CIs.** The same estimand as E1, computed within each UN M49 `area_name` from on-disk `wpp2019` `UNlocations.txt`: partial Spearman of `|e_F2|` on `|e_F1|` given `log(WPP 2019 80% TFR PI width for 2020–2025)`. Country bootstrap B = 5,000, seed 20261119, percentile CI, SE_boot = sd of replicates (ddof=1). n is shown for every area. Oceania and Northern America are descriptive (planned n = 13 and 2).
+ 
+-## Decision rule
++2. **One pooled heterogeneity test.** A permutation test of between-area variation in the **four large-area** point partials (Africa, Asia, Europe, Latin America and the Caribbean). **Permute area labels within the n ≈ 200 primary panel**, **B = 5,000** draws, **seed 20261119**. The statistic is the **range** (max minus min) of those four point partial Spearmans. Report **p** = the share of permutations with spread ≥ the observed spread, and the **observed spread** (and the min/max). This is not a decide() verdict.
+ 
+-Implemented only in `depth_e3.decide` and unit-tested.
++Wording that travels with the result: **“area estimates [range]; heterogeneity p = …; per-area power is low (MDE 0.28–0.48)”**.
+ 
+-- **Per area:** **KILL** if that area’s CI-lo is **< 0.1**; **GO** otherwise, including `lo == 0.1`; **NOT_EVALUABLE** if `n < 30` or lo is missing or non-finite.
+-- **Overall:** **GO** if **at least 2 of the 4** call areas are GO; **KILL** otherwise; **NOT_EVALUABLE** if fewer than 2 call areas are evaluable and the GO count is below 2.
+-- **KILL wording (area):** KILL means **“residual persistence ≥ 0.1 not shown in this area at this n”**, not “no persistence”.
+-- **KILL wording (overall):** overall KILL means **“residual persistence ≥ 0.1 was not shown in at least two of the four large UN areas (Africa, Asia, Europe, Latin America and the Caribbean)”**.
++**Banned claims:** “holds in every region” or “confined to Africa”, unless the heterogeneity test **and** the per-area CIs support that claim.
+ 
+-The 0.1 line is set by meaning, the same line as E1, and is not rescaled to the MDE. Per-area power is limited (see SE_boot); that is disclosed, not used to move the line. Requiring all four areas to GO would be underpowered at Europe / LAC n and is not the rule.
++- **F1:** WPP 2017 medium `proj` of 2015–2020, realized = mean of WPP 2024 annual `est` 2016–2020.
++- **F2:** WPP 2019 medium `proj` of 2020–2025, realized = mean of WPP 2024 annual `est` 2021–2023 (same 2021–23 window as E1, seen in aggregate).
+ 
+-### Downgrade-only qualifier (cannot upgrade)
++Universe: `country_code < 900`. Sudan 736→729 remap. Planned n (presence-only): Africa 57, Asia 51, Europe 39, LAC 38, Oceania 13, Northern America 2.
+ 
+-If the overall verdict is GO, but the |e| partial given `log(width_80)` **and** the WPP 2024 (2016–2020 mean) minus WPP 2022 5-year 2015–2020 revision term would **not** itself meet the “at least 2 of 4 call areas GO” rule, the verdict is **GO_QUALIFIED_SHARED_REVISION**. Cannot upgrade a KILL or a NOT_EVALUABLE.
++Revision-controlled per-area partials (given log width **and** the WPP 2024 (2016–2020 mean) minus WPP 2022 5-year 2015–2020 revision term) are emitted as descriptive numbers, without a verdict.
+ 
+-## Power and SE_boot (seen S1/S2; no F2)
++## Power and SE_boot (seen S1/S2; no 2021–2023 errors)
+ 
+ SE_boot is the registered country bootstrap of the same |e| partial given log(WPP 2015 80% width for 2015–2020) on the already-seen screen pair, **within the same areas**, against WPP 2024 estimates. B = 5,000, seed 20261119.
+ 
+-| Area | n (seen) | partial ρ [CI] | SE_boot | MDE (2.8×SE) | seen verdict at 0.1, min_n=30 |
+-|------|---------:|----------------|--------:|-------------:|-------------------------------|
+-| Africa | 55 | 0.525 [0.293, 0.690] | 0.09933 | 0.278 | GO |
+-| Asia | 51 | 0.231 [−0.075, 0.507] | 0.14860 | 0.416 | KILL |
+-| Europe | 39 | 0.145 [−0.197, 0.473] | 0.17289 | 0.484 | KILL |
+-| Latin America and the Caribbean | 36 | 0.238 [−0.125, 0.548] | 0.17098 | 0.479 | KILL |
+-| Oceania (descriptive) | 12 | — | 0.293 | — | NOT_EVALUABLE |
+-| Northern America (descriptive) | 2 | — | — | — | NOT_EVALUABLE |
+-
+-On this seen pair, only Africa would GO, so the overall rule would **KILL**. That is a seen analogue, not the E3 call. Official E1’s overall leftover |e| partial on the F1/F2 window was larger (0.531 [0.408, 0.639]) than the seen overall A→B analogue (0.326 [0.185, 0.455]); E3 asks whether that stronger leftover pattern, if it holds, appears in at least two large areas. P(GO) at a true area partial of 0.3 is modest at Europe/LAC SEs near 0.17 (need ρ̂ ≈ 0.43 for lo ≥ 0.1). The line stays 0.1 by meaning. KILL is the expected call if leftover persistence is Africa-only, including in the held-out window.
++| Area | n (seen) | partial ρ [CI] | SE_boot | MDE (2.8×SE) |
++|------|---------:|----------------|--------:|-------------:|
++| Africa | 55 | 0.525 [0.293, 0.690] | 0.09933 | 0.278 |
++| Asia | 51 | 0.231 [−0.075, 0.507] | 0.14860 | 0.416 |
++| Europe | 39 | 0.145 [−0.197, 0.473] | 0.17289 | 0.484 |
++| Latin America and the Caribbean | 36 | 0.238 [−0.125, 0.548] | 0.17098 | 0.479 |
++| Oceania (descriptive) | 12 | — | 0.293 | — |
++| Northern America (descriptive) | 2 | — | — | — |
+ 
+-## Code-enforced blindness
++Per-area power is low (MDE 0.28–0.48 vs a 0.1 association). That is why there is no GO/KILL call. These seen numbers are a calibration of the area-level estimator, not an E3 result on the E1 window.
+ 
+-F2 errors (WPP 2019 → 2020–2025 vs WPP 2024 estimates for 2021–2023) are held-out. `errors_for` raises `BlindnessError` on a real feeder unless the manifest verifies **and** the official-run token has been set by `scripts/run_official.py --official`. A verifying manifest alone does not unlock. `--synthetic` never loads the real feeder. Tests use toy frames tagged `wpp_source='toy'` only; they must never call `load_feeder()` for a held-out path. S1/S2 errors, PI widths, presence, area lookup, and the revision term are allowed before the official run.
++## Code-enforced lock (hygiene, not a claim of a new unseen window)
+ 
+-E1 already published aggregate F1/F2 statistics; it did not publish this area split, and that split is not used to set the line.
++Any error scored against WPP 2024 estimates for years 2021–2023 is the **same 2021–23 window as E1 (seen in aggregate)**. `errors_for` still raises `BlindnessError` on a real feeder unless the manifest verifies **and** the official-run token has been set by `scripts/run_official.py --official`. A verifying manifest alone does not unlock. `--synthetic` never loads the real feeder. Tests use toy frames tagged `wpp_source='toy'` only; they must never call `load_feeder()` for an E1-window path. S1/S2 errors, PI widths, presence, area lookup, and the revision term are allowed before the official run.
+ 
+ ## Manifest
+ 
+-Full-file SHA-256 of **PREREG.md** and every regular file under **src**, **scripts**, and **tests** (excluding `__pycache__`). DEPTH_PLAN.md, data, outputs, and the manifest itself are not hashed. **Manifest v1.** Official E3 is **not run** in this step; Critic reviews this plan first. If changes are required, re-hash as v2 with a logged diff before any official run.
++Full-file SHA-256 of **PREREG.md** and every regular file under **src**, **scripts**, and **tests** (excluding `__pycache__`). DEPTH_PLAN.md, data, outputs, the v1→v2 diff, and the manifest itself are not hashed. **Manifest v2.** Official E3 is **not run** in this step.
+ 
+ ## Unit tests
+ 
+-`decide()` / `decide_overall` best-case and near-miss, including `lo == 0.1` → GO and 2-of-4 overall; qualifier downgrade-only; partial Spearman (known residual, ties, constant control, seed, re-rank per draw); synthetic dry run: strong ρ in all call areas → overall GO, ρ = 0 → KILL, only Africa strong → KILL; official path refuses without a verified manifest; a verifying manifest alone does not unlock real-feeder held-out errors; toy arithmetic is allowed on tagged toy frames.
++Permutation heterogeneity: p is small when area residual associations differ and large when they are alike; seed-reproducible; emissions contain **no verdict word**. Partial Spearman (known residual, ties, constant control, seed, re-rank per draw). Synthetic dry run emits per-area CIs and a heterogeneity p, and does not emit a verdict. Official path refuses without a verified manifest; a verifying manifest alone does not unlock real-feeder E1-window errors; toy arithmetic is allowed on tagged toy frames.
+ 
+ ## Emissions
+ 
+-Overall verdict (including GO_QUALIFIED_SHARED_REVISION) and `primary_decide`; both KILL wordings; for every area (call and descriptive): partial ρ, CI, SE, n, B, seed, verdict, in_the_call flag, qualifier partial/CI/SE/n/verdict; call-area GO/KILL counts; n_primary; n_missing_area; code remap; manifest hash; `future_errors_loaded`; `realized_source`; CPU seconds.
++No verdict, no `primary_decide`, no GO/KILL wording. Window label; analysis type; for every area: partial ρ, CI, SE, n, B, seed, in_the_call_set flag, descriptive revision-controlled partial/CI/SE/n; heterogeneity object (observed spread/range, min, max, per-area point partials, p, B, seed, statistic, p definition) and the travel wording; banned-claims sentence; n_primary; n_missing_area; code remap; manifest hash; `future_errors_loaded`; `realized_source`; CPU seconds.
+ 
+ ## Wrong-reason artifacts
+ 
+-(1) Leftover persistence is an Africa-only (or high-TFR-area) pattern presented as global — the 2-of-4 rule is built to kill that. (2) Shared WPP 2024 revisions — the downgrade-only qualifier. (3) Underpowered Europe/LAC slices are treated as proven absences — KILL wording is “not shown at this n”; descriptive Oceania / Northern America are not in the call.
++(1) Reading a wide Europe or LAC CI as proof that leftover persistence is absent or is “confined to Africa” — banned unless the heterogeneity test and the CIs support it. (2) Presenting this area split as a new unseen-window confirmation of E1. (3) Shared WPP 2024 realized revisions — descriptive revision-controlled partials are emitted, not used as a call.
+ 
+-## What this test is not
++## What this analysis is not
+ 
+-Not a claim that WPP is inaccurate. Not a public product. Not a test of PI calibration. Not an invitation to drop Asia from the call after seeing official scores, or to loosen 0.1. Wording must say **against WPP 2024 estimates**.
++Not a test of a new unseen window. Not a GO/KILL call. Not a claim that WPP is inaccurate. Not a public product. Not a test of PI calibration. Wording must say **against WPP 2024 estimates** and **same 2021–23 window as E1 (seen in aggregate)**.
+
+======== src ========
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' /tmp/e3_v1_snap/src/depth_e3/__init__.py /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/src/depth_e3/__init__.py
+--- /tmp/e3_v1_snap/src/depth_e3/__init__.py	2026-11-19 19:22:16.226958750 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/src/depth_e3/__init__.py	2026-11-19 19:29:25.365758722 +0000
+@@ -1,5 +1 @@
+-"""E3: robustness of leftover |TFR error| persistence across UN areas."""
+-
+-from depth_e3.decide import apply_shared_revision_qualifier, decide, decide_overall
+-
+-__all__ = ["decide", "decide_overall", "apply_shared_revision_qualifier"]
++"""E3: descriptive area partials and a permutation heterogeneity test on a seen window."""
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' /tmp/e3_v1_snap/src/depth_e3/analyze.py /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/src/depth_e3/analyze.py
+--- /tmp/e3_v1_snap/src/depth_e3/analyze.py	2026-11-19 19:22:16.226958750 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/src/depth_e3/analyze.py	2026-11-19 19:29:25.381758528 +0000
+@@ -9,6 +9,8 @@
+     BOOTSTRAP_B,
+     BOOTSTRAP_SEED,
+     CALL_AREAS,
++    HETEROGENEITY_B,
++    HETEROGENEITY_SEED,
+     COUNTRY_CODE_MAX,
+     DESCRIPTIVE_AREAS,
+     F1_PERIOD,
+@@ -29,8 +31,7 @@
+     SEEN_PI_VINTAGE,
+     UNLOCATIONS,
+ )
+-from depth_e3.decide import apply_shared_revision_qualifier, decide, decide_overall
+-from depth_e3.partial import bootstrap_corr
++from depth_e3.partial import bootstrap_corr, partial_spearman
+ from depth_e3.pi import pi_width_frame
+ from depth_e3.wpp_io import errors_for, revision_term_frame, tag_source
+ 
+@@ -59,26 +60,98 @@
+         "n": res.n,
+         "B": res.B,
+         "seed": res.seed,
+-        "verdict": decide(res.lo, res.n),
+-        "in_the_call": area in CALL_AREAS,
++        "in_the_call_set": area in CALL_AREAS,
+     }
+     if "revision" in g.columns and g["revision"].notna().all():
+         zq = np.column_stack([z, g["revision"].to_numpy(dtype=float)])
+         q = bootstrap_corr(y1, y2, zq, B=B, seed=seed, partial=True)
+-        out["qualifier_rho"] = q.rho
+-        out["qualifier_lo"] = q.lo
+-        out["qualifier_hi"] = q.hi
+-        out["qualifier_se"] = q.se
+-        out["qualifier_n"] = q.n
+-        out["qualifier_verdict"] = decide(q.lo, q.n)
++        out["revision_partial_rho"] = q.rho
++        out["revision_partial_lo"] = q.lo
++        out["revision_partial_hi"] = q.hi
++        out["revision_partial_se"] = q.se
++        out["revision_partial_n"] = q.n
+     return out
+ 
+ 
+-def emit_from_panel(panel: pd.DataFrame, *, B: int, seed: int, synthetic: bool, future_errors_loaded: bool) -> dict:
++def area_point_partials(panel: pd.DataFrame, areas: tuple[str, ...] = CALL_AREAS) -> dict[str, float]:
++    """Point partial Spearman of |e_future| on |e_past| given log width, by area."""
++    out: dict[str, float] = {}
++    for area in areas:
++        g = panel[panel["area_name"] == area]
++        if len(g) < 3:
++            out[area] = float("nan")
++            continue
++        out[area] = float(
++            partial_spearman(
++                np.abs(g["e_past"].to_numpy(dtype=float)),
++                np.abs(g["e_future"].to_numpy(dtype=float)),
++                g["log_width"].to_numpy(dtype=float),
++            )
++        )
++    return out
++
++
++def spread_range(rhos: dict[str, float]) -> float:
++    vals = [v for v in rhos.values() if v == v]
++    if len(vals) < 2:
++        return float("nan")
++    return float(max(vals) - min(vals))
++
++
++def permutation_heterogeneity(
++    panel: pd.DataFrame,
++    *,
++    B: int = HETEROGENEITY_B,
++    seed: int = HETEROGENEITY_SEED,
++    areas: tuple[str, ...] = CALL_AREAS,
++) -> dict:
++    """Permute area labels within the panel; p = share of spreads >= observed range.
++
++    The statistic is the range (max minus min) of the four large-area point
++    partial Spearmans. Seed and B are stated. This is not a decide() verdict.
++    """
++    obs = area_point_partials(panel, areas)
++    obs_spread = spread_range(obs)
++    finite = [obs[a] for a in areas if obs[a] == obs[a]]
++    rng = np.random.default_rng(seed)
++    labels = panel["area_name"].to_numpy().copy()
++    n_ge = 0
++    for _ in range(B):
++        perm = labels.copy()
++        rng.shuffle(perm)
++        tmp = panel.copy()
++        tmp["area_name"] = perm
++        sp = spread_range(area_point_partials(tmp, areas))
++        if obs_spread == obs_spread and sp == sp and sp >= obs_spread:
++            n_ge += 1
++    p = float(n_ge) / float(B) if B else float("nan")
++    return {
++        "observed_spread": obs_spread,
++        "observed_range": obs_spread,
++        "observed_min": (float(min(finite)) if finite else float("nan")),
++        "observed_max": (float(max(finite)) if finite else float("nan")),
++        "observed_partials": obs,
++        "p": p,
++        "B": B,
++        "seed": seed,
++        "statistic": "range of the four large-area partial Spearmans (max minus min)",
++        "p_definition": "share of area-label permutations with spread >= observed spread",
++    }
++
++
++def emit_from_panel(
++    panel: pd.DataFrame,
++    *,
++    B: int,
++    seed: int,
++    synthetic: bool,
++    future_errors_loaded: bool,
++    het_B: int = HETEROGENEITY_B,
++    het_seed: int = HETEROGENEITY_SEED,
++) -> dict:
+     areas = {}
+     for area, g in panel.groupby("area_name"):
+         areas[str(area)] = emit_area(g, B=B, seed=seed, area=str(area))
+-    # also areas present in CALL/DESCRIPTIVE with n=0
+     for area in CALL_AREAS + DESCRIPTIVE_AREAS:
+         if area not in areas:
+             areas[area] = {
+@@ -88,35 +161,28 @@
+                 "hi": None,
+                 "se": float("nan"),
+                 "n": 0,
+-                "verdict": "NOT_EVALUABLE",
+-                "in_the_call": area in CALL_AREAS,
++                "in_the_call_set": area in CALL_AREAS,
+             }
+-    call_verdicts = {a: areas[a]["verdict"] for a in CALL_AREAS}
+-    overall = decide_overall(call_verdicts)
+-    q_verdicts = {a: areas[a].get("qualifier_verdict", "NOT_EVALUABLE") for a in CALL_AREAS}
+-    verdict = apply_shared_revision_qualifier(overall, q_verdicts)
++    het = permutation_heterogeneity(panel, B=het_B, seed=het_seed, areas=CALL_AREAS)
++    wording = (
++        f"area estimates [{het['observed_min']:.3f}, {het['observed_max']:.3f}]; "
++        f"heterogeneity p = {het['p']:.4f} (B={het['B']}, seed={het['seed']}); "
++        "per-area power is low (MDE 0.28–0.48)"
++    )
+     return {
+-        "verdict": verdict,
+-        "primary_decide": overall,
+         "areas": areas,
+-        "call_verdicts": call_verdicts,
+-        "qualifier_verdicts": q_verdicts,
+-        "n_call_areas_go": sum(v == "GO" for v in call_verdicts.values()),
+-        "n_call_areas_kill": sum(v == "KILL" for v in call_verdicts.values()),
+-        "kill_wording": (
+-            "KILL means residual persistence ≥ 0.1 not shown in this area at this n, "
+-            "not 'no persistence'"
+-        ),
+-        "overall_kill_wording": (
+-            "Overall KILL means residual persistence ≥ 0.1 was not shown in at least "
+-            "two of the four large UN areas (Africa, Asia, Europe, Latin America and the Caribbean)"
++        "heterogeneity": het,
++        "heterogeneity_wording": wording,
++        "banned_claims": (
++            "Do not claim that the pattern holds in every region, or that it is "
++            "confined to Africa, unless the heterogeneity test and the per-area "
++            "CIs support that claim."
+         ),
++        "window_label": "same 2021–23 window as E1 (seen in aggregate)",
++        "analysis_type": "secondary analysis of a seen window; descriptive heterogeneity, no verdict",
+         "synthetic": synthetic,
+         "future_errors_loaded": future_errors_loaded,
+         "realized_source": "WPP 2024 estimates",
+-        "threshold": 0.1,
+-        "min_n_area": 30,
+-        "n_areas_required": 2,
+         "n_primary": int(len(panel)),
+     }
+ 
+@@ -190,6 +256,7 @@
+     seed: int = BOOTSTRAP_SEED,
+     area_rhos: dict[str, float] | None = None,
+     n_per: dict[str, int] | None = None,
++    het_B: int | None = None,
+ ) -> dict:
+     """Dry run on synthetic F2. Never loads the real feeder."""
+     n_per = n_per or {
+@@ -203,7 +270,15 @@
+     if area_rhos is None:
+         area_rhos = {a: rho for a in n_per}
+     panel = _toy_panel(n_per, area_rhos, seed)
+-    out = emit_from_panel(panel, B=B, seed=seed, synthetic=True, future_errors_loaded=False)
++    out = emit_from_panel(
++        panel,
++        B=B,
++        seed=seed,
++        synthetic=True,
++        future_errors_loaded=False,
++        het_B=het_B if het_B is not None else min(400, B * 2),
++        het_seed=seed,
++    )
+     out["synthetic_rho"] = rho
+     out["synthetic_area_rhos"] = dict(area_rhos)
+     return out
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' /tmp/e3_v1_snap/src/depth_e3/constants.py /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/src/depth_e3/constants.py
+--- /tmp/e3_v1_snap/src/depth_e3/constants.py	2026-11-19 19:22:16.226958750 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/src/depth_e3/constants.py	2026-11-19 19:29:25.365758722 +0000
+@@ -16,21 +16,21 @@
+ 
+ BOOTSTRAP_B = 5000
+ BOOTSTRAP_SEED = 20261119
+-MIN_N = 30  # per-area decide(); four large areas have planned n 38-57
+-KILL_LO_THRESHOLD = 0.1
+-N_AREAS_REQUIRED = 2
++MIN_N_REPORT = 30  # descriptive reporting threshold only; not a decide() line
++HETEROGENEITY_B = 5000
++HETEROGENEITY_SEED = 20261119
+ REALIZED_VINTAGE = 2024
+ REVISION_OLD_VINTAGE = 2022
+ REVISION_OLD_PERIOD = "2015-2020"
+ COUNTRY_CODE_MAX = 900
+-HELD_OUT_PERIOD = "2020-2025"
+-HELD_OUT_YEARS = (2021, 2022, 2023)
++E1_WINDOW_PERIOD = "2020-2025"
++E1_WINDOW_YEARS = (2021, 2022, 2023)
+ F1_VINTAGE = 2017
+ F1_PERIOD = "2015-2020"
+ F1_YEARS = (2016, 2017, 2018, 2019, 2020)
+ F2_VINTAGE = 2019
+ F2_PERIOD = "2020-2025"
+-F2_YEARS = HELD_OUT_YEARS
++F2_YEARS = E1_WINDOW_YEARS
+ SCREEN_S1_VINTAGE = 2010
+ SCREEN_S1_PERIOD = "2010-2015"
+ SCREEN_S1_YEARS = (2011, 2012, 2013, 2014, 2015)
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' /tmp/e3_v1_snap/src/depth_e3/decide.py /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/src/depth_e3/decide.py
+--- /tmp/e3_v1_snap/src/depth_e3/decide.py	2026-11-19 19:22:16.226958750 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/src/depth_e3/decide.py	1970-01-01 00:00:00.000000000 +0000
+@@ -1,62 +0,0 @@
+-"""Pure decision rules for E3 (robustness across UN areas)."""
+-
+-from __future__ import annotations
+-
+-from depth_e3.constants import CALL_AREAS, KILL_LO_THRESHOLD, MIN_N, N_AREAS_REQUIRED
+-
+-
+-def decide(lo: float | None, n: int, min_n: int = MIN_N, threshold: float = KILL_LO_THRESHOLD) -> str:
+-    """KILL if the area's CI-lo is < threshold; otherwise GO.
+-
+-    NOT_EVALUABLE if n < min_n or lo is not a finite number.
+-    Exact equality lo == threshold is GO.
+-
+-    KILL means residual persistence ≥ threshold was not shown in this area at this n,
+-    not that there is no persistence.
+-    """
+-    if n < min_n:
+-        return "NOT_EVALUABLE"
+-    if lo is None:
+-        return "NOT_EVALUABLE"
+-    try:
+-        x = float(lo)
+-    except (TypeError, ValueError):
+-        return "NOT_EVALUABLE"
+-    if x != x or x in (float("inf"), float("-inf")):
+-        return "NOT_EVALUABLE"
+-    if x < threshold:
+-        return "KILL"
+-    return "GO"
+-
+-
+-def decide_overall(area_verdicts: dict[str, str], n_required: int = N_AREAS_REQUIRED) -> str:
+-    """GO if at least n_required of the four large UN areas are GO.
+-
+-    NOT_EVALUABLE if fewer than n_required call areas are evaluable and the
+-    GO count is below n_required. Otherwise KILL. Descriptive areas are ignored.
+-    """
+-    vals = [area_verdicts.get(a, "NOT_EVALUABLE") for a in CALL_AREAS]
+-    n_go = sum(v == "GO" for v in vals)
+-    n_eval = sum(v in ("GO", "KILL") for v in vals)
+-    if n_go >= n_required:
+-        return "GO"
+-    if n_eval < n_required:
+-        return "NOT_EVALUABLE"
+-    return "KILL"
+-
+-
+-def apply_shared_revision_qualifier(
+-    primary_verdict: str,
+-    qualifier_area_verdicts: dict[str, str],
+-    n_required: int = N_AREAS_REQUIRED,
+-) -> str:
+-    """Downgrade-only: if primary is GO but the revision-controlled panel would
+-    not itself be GO (fewer than n_required call areas GO on the qualifier),
+-    the verdict is GO_QUALIFIED_SHARED_REVISION. Cannot upgrade.
+-    """
+-    if primary_verdict != "GO":
+-        return primary_verdict
+-    q = decide_overall(qualifier_area_verdicts, n_required=n_required)
+-    if q != "GO":
+-        return "GO_QUALIFIED_SHARED_REVISION"
+-    return primary_verdict
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' /tmp/e3_v1_snap/src/depth_e3/manifest.py /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/src/depth_e3/manifest.py
+--- /tmp/e3_v1_snap/src/depth_e3/manifest.py	2026-11-19 19:22:16.226958750 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/src/depth_e3/manifest.py	2026-11-19 19:27:43.886988376 +0000
+@@ -1,6 +1,6 @@
+ """Full-file sha256 manifest over PREREG + src + scripts + tests.
+ 
+-A verified manifest is necessary but not sufficient to compute held-out errors.
++A verified manifest is necessary but not sufficient to compute E1-window errors (2021–23, seen in aggregate).
+ The official-run token is a process-local flag set only by run_official.py
+ after the manifest verifies. Tests must never call begin_official_run() on
+ the real feeder.
+@@ -78,7 +78,7 @@
+ 
+ def render_manifest(root: Path | None = None) -> str:
+     root = root or ROOT
+-    lines = ["# sha256  relative_path  (manifest v1)"]
++    lines = ["# sha256  relative_path  (manifest v2)"]
+     for p in iter_hashed_files(root):
+         lines.append(f"{sha256_file(p)}  {_rel(p, root)}")
+     lines.append("")
+@@ -137,7 +137,7 @@
+ def official_unlocked(path: Path | None = None, root: Path | None = None) -> bool:
+     """True only when the manifest verifies AND the official-run token is set.
+ 
+-    A verifying manifest alone does not unlock held-out errors.
++    A verifying manifest alone does not unlock E1-window errors (2021–23, seen in aggregate).
+     """
+     ok, _, _ = verify_manifest(path, root)
+     return ok and official_run_active()
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' /tmp/e3_v1_snap/src/depth_e3/wpp_io.py /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/src/depth_e3/wpp_io.py
+--- /tmp/e3_v1_snap/src/depth_e3/wpp_io.py	2026-11-19 19:22:16.226958750 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/src/depth_e3/wpp_io.py	2026-11-19 19:27:43.874988522 +0000
+@@ -1,7 +1,7 @@
+-"""Load WPP vintages, seen-window errors, and (only in an official run) held-out errors.
++"""Load WPP vintages, seen-window errors, and (only in an official run) E1-window errors (2021–23, seen in aggregate).
+ 
+-Held-out means any forecast error scored against WPP 2024 estimates for
+-years 2021, 2022, or 2023 (the 2020-2025 / F2 realized window). A verified
++The E1 window means any forecast error scored against WPP 2024 estimates for
++years 2021, 2022, or 2023 (the 2020-2025 realized window, already scored in aggregate by E1). A verified
+ manifest is not enough. The official-run token must also be set, and even
+ then only the official runner should call the real feeder. require_unlock=False
+ is refused on a real feeder. Tests use toy frames tagged wpp_source='toy' only.
+@@ -13,8 +13,8 @@
+ 
+ from depth_e3.constants import (
+     COUNTRY_CODE_MAX,
+-    HELD_OUT_PERIOD,
+-    HELD_OUT_YEARS,
++    E1_WINDOW_PERIOD,
++    E1_WINDOW_YEARS,
+     REALIZED_VINTAGE,
+     REVISION_OLD_PERIOD,
+     REVISION_OLD_VINTAGE,
+@@ -24,7 +24,7 @@
+ 
+ 
+ class BlindnessError(Exception):
+-    """Raised if a held-out error is requested outside an official run."""
++    """Raised if an E1-window (2021–23) error is requested outside an official run."""
+ 
+ 
+ def tag_source(df: pd.DataFrame, source: str) -> pd.DataFrame:
+@@ -69,8 +69,8 @@
+     return out, mapping
+ 
+ 
+-def uses_heldout(period: str, years: tuple[int, ...]) -> bool:
+-    return period == HELD_OUT_PERIOD or bool(set(years) & set(HELD_OUT_YEARS))
++def uses_e1_window(period: str, years: tuple[int, ...]) -> bool:
++    return period == E1_WINDOW_PERIOD or bool(set(years) & set(E1_WINDOW_YEARS))
+ 
+ 
+ def _assert_heldout_allowed(df: pd.DataFrame) -> None:
+@@ -82,14 +82,14 @@
+         if official_run_active() and ok:
+             return
+         raise BlindnessError(
+-            "real held-out errors (2021-2023 / 2020-2025 against WPP 2024 estimates) "
++            "real E1-window errors (2021–23, seen in aggregate) (2021-2023 / 2020-2025 against WPP 2024 estimates) "
+             "are computed only inside scripts/run_official.py --official after the "
+             "manifest verifies and the official-run token is set; a verified "
+             "manifest alone does not unlock; tests must use toy frames, never the "
+             "real feeder. issues=" + "; ".join(issues)
+         )
+     raise BlindnessError(
+-        "held-out errors require attrs wpp_source='toy' or an official run on the real feeder"
++        "E1-window errors (2021–23, seen in aggregate) require attrs wpp_source='toy' or an official run on the real feeder"
+     )
+ 
+ 
+@@ -135,10 +135,10 @@
+ ) -> pd.DataFrame:
+     """Signed error = forecast − realized (against the given realized vintage, default WPP 2024).
+ 
+-    If the realized years or period are the held-out F2 window, this refuses
++    If the realized years or period are the E1 window (2021-2023 / 2020-2025), this refuses
+     unless the official-run token is set (real feeder) or the frame is a toy.
+     """
+-    if uses_heldout(period, years):
++    if uses_e1_window(period, years):
+         _assert_heldout_allowed(df)
+     f = forecast_frame(df, vintage, period)
+     r = realized_mean(df, years)
+
+======== scripts ========
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' /tmp/e3_v1_snap/scripts/run_official.py /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/scripts/run_official.py
+--- /tmp/e3_v1_snap/scripts/run_official.py	2026-11-19 19:22:16.226958750 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/scripts/run_official.py	2026-11-19 19:27:43.874988522 +0000
+@@ -2,7 +2,7 @@
+ """Official runner and synthetic dry run.
+ 
+ --official requires a verified manifest, then sets the official-run token,
+-then computes held-out errors against WPP 2024 estimates. Do not invoke
++then computes E1-window errors (2021–23, seen in aggregate) against WPP 2024 estimates. Do not invoke
+ --official until Critic has cleared this plan and an official run is authorized.
+ 
+ --synthetic never loads the real feeder and does not require a manifest.
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' /tmp/e3_v1_snap/scripts/run_se_boot.py /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/scripts/run_se_boot.py
+--- /tmp/e3_v1_snap/scripts/run_se_boot.py	2026-11-19 19:22:16.226958750 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/scripts/run_se_boot.py	2026-11-19 19:29:50.485454337 +0000
+@@ -31,7 +31,7 @@
+             "hi": rec["hi"],
+             "se": rec["se"],
+             "MDE_2_8_x_SE": 2.8 * rec["se"] if rec["se"] == rec["se"] else None,
+-            "verdict_on_seen_pair": rec["verdict"],
++            "seen_pair_only": True,
+         }
+     raw["planning"] = plan
+     path = ROOT / "outputs" / "se_boot.json"
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' /tmp/e3_v1_snap/scripts/write_manifest.py /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/scripts/write_manifest.py
+--- /tmp/e3_v1_snap/scripts/write_manifest.py	2026-11-19 19:22:16.226958750 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/scripts/write_manifest.py	2026-11-19 19:27:43.886988376 +0000
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Write the v1 full-file sha256 manifest and print its file hash."""
++"""Write the v2 full-file sha256 manifest and print its file hash."""
+ from __future__ import annotations
+ 
+ import hashlib
+@@ -18,7 +18,7 @@
+     print(path.read_text(encoding="utf-8"))
+     print(f"manifest_path={path}")
+     print(f"manifest_hash={digest}")
+-    print("manifest_version=v1")
++    print("manifest_version=v2")
+     print(f"verify_ok={ok}")
+     if issues:
+         print("issues:")
+
+======== tests ========
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' /tmp/e3_v1_snap/tests/test_blindness.py /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/tests/test_blindness.py
+--- /tmp/e3_v1_snap/tests/test_blindness.py	2026-11-19 19:22:16.226958750 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/tests/test_blindness.py	2026-11-19 19:29:50.465454579 +0000
+@@ -16,7 +16,7 @@
+ SCRIPTS = ROOT / "scripts"
+ 
+ 
+-def _toy_heldout_df() -> pd.DataFrame:
++def _toy_e1_window_df() -> pd.DataFrame:
+     rows = []
+     for period, tfr, kind, vintage in [
+         ("2020-2025", 3.0, "proj", 2019),
+@@ -43,7 +43,7 @@
+         lambda path=None, root=None: (True, [], "abc"),
+     )
+     monkeypatch.setattr("depth_e3.wpp_io.official_run_active", lambda: False)
+-    df = tag_source(_toy_heldout_df(), "real_feeder")
++    df = tag_source(_toy_e1_window_df(), "real_feeder")
+     with pytest.raises(BlindnessError, match="official-run token"):
+         errors_for(df, 2019, "2020-2025", (2021, 2022, 2023))
+ 
+@@ -61,14 +61,14 @@
+ 
+ 
+ def test_toy_heldout_arithmetic_allowed():
+-    df = tag_source(_toy_heldout_df(), "toy")
++    df = tag_source(_toy_e1_window_df(), "toy")
+     out = errors_for(df, 2019, "2020-2025", (2021, 2022, 2023))
+     assert len(out) == 1
+     assert abs(float(out.iloc[0]["error"]) - 1.0) < 1e-12
+ 
+ 
+ def test_unknown_source_refuses_heldout():
+-    df = _toy_heldout_df()  # no tag
++    df = _toy_e1_window_df()  # no tag
+     with pytest.raises(BlindnessError):
+         errors_for(df, 2019, "2020-2025", (2021, 2022, 2023))
+ 
+@@ -78,7 +78,7 @@
+         "depth_e3.wpp_io.verify_manifest",
+         lambda path=None, root=None: (True, [], "abc"),
+     )
+-    df = tag_source(_toy_heldout_df(), "real_feeder")
++    df = tag_source(_toy_e1_window_df(), "real_feeder")
+     begin_official_run()
+     try:
+         out = errors_for(df, 2019, "2020-2025", (2021, 2022, 2023))
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' /tmp/e3_v1_snap/tests/test_decide.py /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/tests/test_decide.py
+--- /tmp/e3_v1_snap/tests/test_decide.py	2026-11-19 19:22:16.226958750 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/tests/test_decide.py	1970-01-01 00:00:00.000000000 +0000
+@@ -1,63 +0,0 @@
+-from depth_e3.constants import KILL_LO_THRESHOLD, MIN_N
+-from depth_e3.decide import apply_shared_revision_qualifier, decide, decide_overall
+-
+-
+-def test_best_case_passes():
+-    assert decide(0.50, n=40) == "GO"
+-    assert decide(0.10, n=30) == "GO"
+-    assert decide(KILL_LO_THRESHOLD, n=MIN_N) == "GO"
+-
+-
+-def test_near_miss_fails():
+-    assert decide(0.099, n=40) == "KILL"
+-    assert decide(KILL_LO_THRESHOLD - 1e-12, n=40) == "KILL"
+-
+-
+-def test_null_kills():
+-    assert decide(0.0, n=40) == "KILL"
+-    assert decide(-0.05, n=40) == "KILL"
+-
+-
+-def test_not_evaluable():
+-    assert decide(0.9, n=MIN_N - 1) == "NOT_EVALUABLE"
+-    assert decide(None, n=40) == "NOT_EVALUABLE"
+-    assert decide(float("nan"), n=40) == "NOT_EVALUABLE"
+-    assert decide(float("inf"), n=40) == "NOT_EVALUABLE"
+-
+-
+-def test_overall_two_of_four():
+-    base = {
+-        "Africa": "GO",
+-        "Asia": "GO",
+-        "Europe": "KILL",
+-        "Latin America and the Caribbean": "KILL",
+-    }
+-    assert decide_overall(base) == "GO"
+-    only_one = dict(base, Asia="KILL")
+-    assert decide_overall(only_one) == "KILL"
+-    none = {k: "KILL" for k in base}
+-    assert decide_overall(none) == "KILL"
+-    two_ne = {
+-        "Africa": "GO",
+-        "Asia": "NOT_EVALUABLE",
+-        "Europe": "NOT_EVALUABLE",
+-        "Latin America and the Caribbean": "NOT_EVALUABLE",
+-    }
+-    assert decide_overall(two_ne) == "NOT_EVALUABLE"
+-    two_go_two_ne = {
+-        "Africa": "GO",
+-        "Asia": "GO",
+-        "Europe": "NOT_EVALUABLE",
+-        "Latin America and the Caribbean": "NOT_EVALUABLE",
+-    }
+-    assert decide_overall(two_go_two_ne) == "GO"
+-
+-
+-def test_qualifier_downgrade_only():
+-    go_areas = {a: "GO" for a in ("Africa", "Asia", "Europe", "Latin America and the Caribbean")}
+-    kill_areas = {a: "KILL" for a in go_areas}
+-    one_go = dict(kill_areas, Africa="GO")
+-    assert apply_shared_revision_qualifier("GO", go_areas) == "GO"
+-    assert apply_shared_revision_qualifier("GO", one_go) == "GO_QUALIFIED_SHARED_REVISION"
+-    assert apply_shared_revision_qualifier("KILL", go_areas) == "KILL"
+-    assert apply_shared_revision_qualifier("NOT_EVALUABLE", go_areas) == "NOT_EVALUABLE"
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' /tmp/e3_v1_snap/tests/test_heterogeneity.py /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/tests/test_heterogeneity.py
+--- /tmp/e3_v1_snap/tests/test_heterogeneity.py	1970-01-01 00:00:00.000000000 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/tests/test_heterogeneity.py	2026-11-19 19:29:50.453454725 +0000
+@@ -0,0 +1,102 @@
++"""Permutation heterogeneity: no verdict word; p is small when areas differ, large when they do not."""
++
++import numpy as np
++import pandas as pd
++
++from depth_e3.analyze import (
++    area_point_partials,
++    emit_from_panel,
++    permutation_heterogeneity,
++    spread_range,
++    synthetic_numbers,
++)
++from depth_e3.wpp_io import tag_source
++
++
++def _panel(area_rhos: dict[str, float], n_per: dict[str, int], seed: int = 1) -> pd.DataFrame:
++    rng = np.random.default_rng(seed)
++    rows = []
++    code = 1
++    for area, n in n_per.items():
++        r = area_rhos[area]
++        logw = rng.normal(size=n)
++        e1 = rng.normal(size=n)
++        e2 = r * e1 + np.sqrt(max(0.0, 1.0 - r**2)) * rng.normal(size=n)
++        for i in range(n):
++            rows.append(
++                {
++                    "country_code": code,
++                    "e_past": float(e1[i]),
++                    "e_future": float(e2[i]),
++                    "log_width": float(logw[i]),
++                    "area_name": area,
++                }
++            )
++            code += 1
++    return tag_source(pd.DataFrame(rows), "toy")
++
++
++N_PER = {
++    "Africa": 55,
++    "Asia": 51,
++    "Europe": 39,
++    "Latin America and the Caribbean": 38,
++}
++
++
++def test_spread_range():
++    assert spread_range({"a": 0.2, "b": 0.5}) == 0.3
++    assert spread_range({"a": float("nan")}) != spread_range({"a": float("nan")})  # nan
++
++
++def test_heterogeneity_p_small_when_areas_differ():
++    panel = _panel(
++        {
++            "Africa": 0.85,
++            "Asia": 0.0,
++            "Europe": 0.0,
++            "Latin America and the Caribbean": 0.0,
++        },
++        N_PER,
++        seed=7,
++    )
++    het = permutation_heterogeneity(panel, B=400, seed=20261119)
++    assert het["B"] == 400
++    assert het["seed"] == 20261119
++    assert het["observed_spread"] > 0.4
++    assert het["p"] < 0.05
++
++
++def test_heterogeneity_p_large_when_areas_alike():
++    panel = _panel(
++        {a: 0.6 for a in N_PER},
++        N_PER,
++        seed=7,
++    )
++    het = permutation_heterogeneity(panel, B=400, seed=20261119)
++    assert het["p"] > 0.1
++
++
++def test_seed_reproducible():
++    panel = _panel({a: 0.4 for a in N_PER}, N_PER, seed=3)
++    a = permutation_heterogeneity(panel, B=200, seed=11)
++    b = permutation_heterogeneity(panel, B=200, seed=11)
++    assert a["p"] == b["p"] and a["observed_spread"] == b["observed_spread"]
++
++
++def test_emit_has_no_verdict_word():
++    panel = _panel({a: 0.5 for a in N_PER}, N_PER, seed=2)
++    out = emit_from_panel(
++        panel, B=80, seed=20261119, synthetic=True, future_errors_loaded=False, het_B=80, het_seed=20261119
++    )
++    assert "verdict" not in out
++    assert "primary_decide" not in out
++    assert "kill_wording" not in out
++    text = str(out)
++    assert " GO" not in text and "'GO'" not in text and '"GO"' not in text
++    assert "KILL" not in text
++    assert "heterogeneity" in out
++    assert "p" in out["heterogeneity"]
++    assert out["window_label"] == "same 2021–23 window as E1 (seen in aggregate)"
++    for rec in out["areas"].values():
++        assert "verdict" not in rec
+diff -ruN '--exclude=__pycache__' '--exclude=*.pyc' /tmp/e3_v1_snap/tests/test_synthetic_e2e.py /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/tests/test_synthetic_e2e.py
+--- /tmp/e3_v1_snap/tests/test_synthetic_e2e.py	2026-11-19 19:22:16.226958750 +0000
++++ /workspace/lab/products/wpp-tfr-error-table/depth_e3_regions/tests/test_synthetic_e2e.py	2026-11-19 19:29:50.453454725 +0000
+@@ -1,4 +1,4 @@
+-"""End-to-end dry run on synthetic F2. Never loads the real feeder."""
++"""End-to-end dry run on synthetic E1-window errors. Never loads the real feeder."""
+ 
+ import sys
+ 
+@@ -6,39 +6,38 @@
+ from depth_e3.constants import ROOT
+ 
+ 
+-def test_synthetic_strong_rho_goes_and_null_kills(monkeypatch):
++def test_synthetic_emits_partials_and_heterogeneity(monkeypatch):
+     def _no_real(*_a, **_k):
+-        raise AssertionError("real feeder or held-out loader was called")
++        raise AssertionError("real feeder or E1-window loader was called")
+ 
+     monkeypatch.setattr("depth_e3.wpp_io.load_feeder", _no_real)
+     monkeypatch.setattr("depth_e3.wpp_io.errors_for", _no_real)
+ 
+-    strong = synthetic_numbers(rho=0.8, B=250, seed=20261119)
++    strong = synthetic_numbers(rho=0.8, B=80, seed=20261119, het_B=120)
+     assert strong["synthetic"] is True
+     assert strong["future_errors_loaded"] is False
+-    assert strong["primary_decide"] == "GO"
+-    assert strong["n_call_areas_go"] >= 2
+-    assert strong["verdict"] in ("GO", "GO_QUALIFIED_SHARED_REVISION")
+-
+-    null = synthetic_numbers(rho=0.0, B=250, seed=20261119)
+-    assert null["future_errors_loaded"] is False
+-    assert null["primary_decide"] == "KILL"
+-    assert null["verdict"] == "KILL"
++    assert "verdict" not in strong
++    assert "primary_decide" not in strong
++    assert "heterogeneity" in strong
++    assert "p" in strong["heterogeneity"]
++    assert strong["areas"]["Africa"]["n"] == 55
++    assert "lo" in strong["areas"]["Africa"]
++    assert strong["window_label"] == "same 2021–23 window as E1 (seen in aggregate)"
+ 
+-    only_africa = synthetic_numbers(
++    split = synthetic_numbers(
+         area_rhos={
+-            "Africa": 0.85,
++            "Africa": 0.9,
+             "Asia": 0.0,
+             "Europe": 0.0,
+             "Latin America and the Caribbean": 0.0,
+             "Oceania": 0.0,
+             "Northern America": 0.0,
+         },
+-        B=250,
++        B=80,
+         seed=20261119,
++        het_B=200,
+     )
+-    assert only_africa["primary_decide"] == "KILL"
+-    assert only_africa["n_call_areas_go"] == 1
++    assert split["heterogeneity"]["p"] < 0.05
+ 
+ 
+ def test_synthetic_cli_smoke(monkeypatch):
+

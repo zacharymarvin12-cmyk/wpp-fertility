@@ -1,0 +1,10 @@
+User-agent: *
+
+Allow: /
+
+Disallow: /rest/dhs/
+Disallow: /mcp
+Disallow: /mcp/
+Disallow: /oauth/
+Disallow: /.well-known/
+Disallow: /readyz

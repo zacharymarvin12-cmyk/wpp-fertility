@@ -1,0 +1,12 @@
+# SHA256SUMS — wpp-tfr E5 addendum (public package layout).
+# Verify from this directory: sha256sum -c SHA256SUMS
+7c1c01c2bfa50be6f2e5da2b188a501af6250986704c058489207236df8deacf  ADDENDUM.md
+296dd1398c42867880358b079443e8ca4518bf36bad8ba063b89bfcabadb00c6  NUMBER_CHECK.md
+bc02393e280c43a13983c703d90f815d4586e4a02c8c7eb38dd912e7e1c1e7db  number_check.py
+c9be20fcd8eb43263ca905a42246ff96965f1047b0b9e5dccd6198c5c566a06d  ../depth_e5_level_baseline/RESULTS.md
+a2f1d611e79f3ad28a3b7b6ccbc8b4d59485bbf8259a5ac9d05ce850def4a4a8  ../depth_e5_level_baseline/outputs/official.json
+1e217c20ec7b8f6e40988d1982c65f571226f29ae46991a0410f850b361a086c  ../depth_e5_level_baseline/outputs/official.sha256
+a77a82daa4c44ea8ab2476ca8ff9d3fc1b6df23720c40bef0bbaf09462b6581e  ../depth_e5_level_baseline/PREREG.md
+f9ddfb00d1b7e3b6bfc7d615a76d7ce1c65601a1ea9f32407e8f631e33d40cc0  ../depth_e5_level_baseline/AMENDMENTS.md
+29160ef8398f4d2dc1363ef2aabdb314c14ac29dec3b729dde44636b6253790c  ../depth_e5_level_baseline/CRITIC_CLEARED_E5
+3a0bddc3cd5158e11f775cf688134c9cfd6b397049c4c76b6843ed553d901907  ../repro-bundle/MANIFEST.sha256

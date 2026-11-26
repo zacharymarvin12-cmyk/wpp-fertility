@@ -1,0 +1,94 @@
+NOTICE — third-party data and attributions
+
+Package code is MIT and the paper text/figures are CC BY 4.0, both
+Copyright © 2026 Zachary Marvin (see LICENSE and LICENSE-paper).
+
+The MIT licence in LICENSE covers this package's own code (reproduction
+runners, tests, analysis source). The CC BY 4.0 licence in LICENSE-paper
+covers the paper text and figures. Neither licence covers the third-party
+data shipped for offline reproduction. Those files keep their upstream
+terms, recorded here. Terms were re-opened on 26 November 2026
+(America/New_York). No click-through was required: the pages and files
+below were fetched by ordinary HTTP GET and returned 200, except
+https://population.un.org/wpp/copyright and
+https://population.un.org/wpp/downloads, which returned 404 and were
+not used.
+
+1. United Nations, Department of Economic and Social Affairs, Population
+   Division (2024). World Population Prospects 2024, Online Edition.
+   Files: repro-bundle/lab/i10_fertility_rebound/data/raw/WPP2024_Demographic_Indicators_Medium.csv.gz
+   and the derived feeder
+   repro-bundle/lab/i10_fertility_rebound/data/wpp_vintages_tfr_medium_long.csv.gz
+   (the feeder also incorporates earlier vintages listed below).
+
+   Licence: Creative Commons Attribution 3.0 IGO (CC BY 3.0 IGO),
+   https://creativecommons.org/licenses/by/3.0/igo/
+   (legal code: https://creativecommons.org/licenses/by/3.0/igo/legalcode).
+
+   Source of the licence statement, opened 26 November 2026:
+   - https://population.un.org/wpp/assets/Files/WPP2024_Methodology.pdf
+     (HTTP 200, 2,903,334 bytes). Copyright block: “Copyright © 2024 by
+     United Nations, made available under a Creative Commons license
+     (CC BY 3.0 IGO) http://creativecommons.org/licenses/by/3.0/igo/.”
+   - https://population.un.org/wpp/assets/downloads.json (HTTP 200).
+     Download-catalogue footers repeat CC BY 3.0 IGO for the 2024 Online
+     Edition, Special Aggregates, the 2022 Online Edition, and archive
+     revisions (footers spanning 1992–2024 and 1998–2024, with the
+     suggested citation “World Population Prospects [revision year],
+     archive”).
+   - The CC BY 3.0 IGO deed (opened the same day) permits copying and
+     redistribution in any medium or format, including commercially,
+     with attribution, a licence link, and an indication of changes,
+     and without suggesting United Nations endorsement.
+
+   Required attribution: “Source: United Nations, Department of Economic
+   and Social Affairs, Population Division (2024). World Population
+   Prospects 2024, Online Edition.”
+
+   Redistribution of these WPP files in this package is therefore
+   permitted under CC BY 3.0 IGO, with the attribution above. This
+   package does not use the United Nations name or emblem to suggest
+   endorsement.
+
+2. Earlier WPP vintages, via the CRAN R packages shipped under
+   repro-bundle/lab/i10_fertility_rebound/data/wpp_old/ and
+   …/data/wpp2022/:
+   - wpp2019 1.1-1 and wpp2022 1.1-4: package LICENSE is CC BY 3.0 IGO
+     (shipped with the extract). Underlying data: United Nations,
+     DESA, Population Division, World Population Prospects (2019 and
+     2022). The 2022 Online Edition is also named under CC BY 3.0 IGO
+     in the downloads.json footer cited above.
+   - wpp2010 1.2-0, wpp2012 2.2-1, wpp2015 1.1-3, wpp2017 1.2-3:
+     package DESCRIPTION says GPL (>= 2); no separate LICENSE file is
+     shipped in those extracts. Underlying data: United Nations, DESA,
+     Population Division, World Population Prospects (respective
+     revision). The UN downloads.json archive footers (opened
+     26 November 2026) apply CC BY 3.0 IGO to “World Population
+     Prospects [revision year], archive” for revisions in 1992–2024.
+     The package licence (GPL >= 2) also allows redistribution of
+     those extracts.
+
+3. Derived feeder
+   repro-bundle/lab/i10_fertility_rebound/data/wpp_vintages_tfr_medium_long.csv.gz
+   was built by this project's build_vintages.py from items 1–2 and
+   carries their terms and attributions. Checksums of every shipped
+   data file are in repro-bundle/DATA_FROM_I10.sha256.
+
+4. United Nations Statistics Division, “Census dates for all countries”,
+   https://unstats.un.org/unsd/demographic-social/census/censusdates/
+   (saved page, last update 03 February 2026):
+   repro-bundle/lab/products/wpp-tfr-error-table/depth_gate0/data/sources/unsd_censusdates.html.
+   Credit: United Nations Statistics Division. Saved for the gate-zero
+   recency covariate only. The site's own terms apply to the saved
+   listing page.
+
+5. The DHS Program, “Available Datasets”,
+   https://dhsprogram.com/data/available-datasets.cfm (saved listing
+   page):
+   repro-bundle/lab/products/wpp-tfr-error-table/depth_gate0/data/sources/dhs_available_datasets.html.
+   Credit: The DHS Program (ICF). Only the public listing page was
+   saved (survey names and dates); no DHS microdata and no DHS API
+   were used. The site's own terms apply to the saved listing page.
+
+Prior art named in the paper (not shipped): TopDown Econ, “WPP
+Projection Accuracy” (https://topdownecon.com/wpp-accuracy).

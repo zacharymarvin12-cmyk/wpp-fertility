@@ -1,0 +1,90 @@
+{
+  "prereg_sha256": "f35d861383c56aad20d9995827122253baa48e676334101e79c8d612d672d3b7",
+  "primary": {
+    "F1": "WPP 2017 proj 2015-2020 vs mean of WPP 2024 est 2016-2020",
+    "F2": "WPP 2019 proj 2020-2025 vs mean of WPP 2024 est 2021-2023 (3-year; partial; COVID-affected)",
+    "n": 200,
+    "rho_signed": 0.7398217729775414,
+    "ci95": [
+      0.649568777349897,
+      0.8121503924980591
+    ],
+    "B": 5000,
+    "seed": 20261119,
+    "verdict": "PASS",
+    "pass_line": "CI-lo >= 0.3",
+    "kill_line": "CI-upper < 0.3",
+    "iterate_line": "CI contains 0.3",
+    "mean_e_f1": 0.040965999999999975,
+    "mean_e_f2": 0.06241616666666668,
+    "mean_abs_f1": 0.22704759999999996,
+    "mean_abs_f2": 0.23794150000000003,
+    "note_F2_level_gap": "F2 compares a 5-year period forecast to a 3-year realized mean; that period-length level gap is not itself forecast error.",
+    "note_F1_shares_S2_realized": "F1 realized years 2016-2020 are the same as screen S2 realized years."
+  },
+  "terciles_descriptive": [
+    {
+      "tercile": "low",
+      "n": 66,
+      "f1_realized_min": 0.94216,
+      "f1_realized_max": 1.7302199999999999,
+      "rho": 0.6993633232439203,
+      "ci95": [
+        0.5473440143713576,
+        0.809792489499091
+      ],
+      "ci_contains_0.3": false,
+      "weak_guide": false
+    },
+    {
+      "tercile": "mid",
+      "n": 67,
+      "f1_realized_min": 1.73298,
+      "f1_realized_max": 2.9256599999999997,
+      "rho": 0.6824567004549447,
+      "ci95": [
+        0.48073889166250616,
+        0.8337593864834637
+      ],
+      "ci_contains_0.3": false,
+      "weak_guide": false
+    },
+    {
+      "tercile": "high",
+      "n": 67,
+      "f1_realized_min": 2.92598,
+      "f1_realized_max": 6.705540000000001,
+      "rho": 0.798667092345758,
+      "ci95": [
+        0.6545883104949862,
+        0.8893236444941307
+      ],
+      "ci_contains_0.3": false,
+      "weak_guide": false
+    }
+  ],
+  "own_vintage_rescore_descriptive": {
+    "S1": "WPP 2010 proj 2010-2015 vs WPP 2017 est 2010-2015 (5-year label, not annual mean)",
+    "S2": "WPP 2015 proj 2015-2020 vs WPP 2022 est 2015-2020 (5-year label, not annual mean)",
+    "n": 194,
+    "rho_signed": 0.21524025224418394,
+    "ci95": [
+      0.055419945960166514,
+      0.3605933870770636
+    ],
+    "B": 5000,
+    "seed": 20261119,
+    "does_not_affect_call": true,
+    "screen_rho": 0.4784,
+    "screen_ci95": [
+      0.3364,
+      0.6023
+    ],
+    "screen_n": 194
+  },
+  "descriptive_corr_eF1_eS2": {
+    "n": 200,
+    "rho": 0.9451436285907149,
+    "note": "F1 uses a later forecast of the same 2015-20 window as screen S2; F2 is the only window whose realized years (2021-23) were unused in the screen."
+  }
+}

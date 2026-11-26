@@ -1,0 +1,32 @@
+{
+  "FISHER_Z_SE_REF": 0.0714,
+  "SE_boot": 0.06937171305231549,
+  "SE_boot_over_fisher": 0.9715926197803288,
+  "cpu_s": 3.2303084279992618,
+  "oc_rerun_required": false,
+  "prerun_f1_vs_width": {
+    "n": 200,
+    "pair": "|e_F1| vs log WPP2017 80% width 2015-2020",
+    "spearman_abs_e_F1_logwidth80_wpp2017_2015_20": 0.2203766746994355
+  },
+  "seen_pair": {
+    "SE_boot": 0.06937171305231549,
+    "pair": "abs(e_S1) vs abs(e_S2) given log WPP2015 80% width 2015-2020",
+    "seen_B": 5000,
+    "seen_hi": 0.455146924498211,
+    "seen_lo": 0.18467481136583916,
+    "seen_n": 195,
+    "seen_rho": 0.32611986480686767,
+    "seen_se": 0.06937171305231549,
+    "seen_seed": 20261119
+  },
+  "width80_vs_width95": {
+    "n": 201,
+    "period": "2020-2025",
+    "ratio_95_over_80_max": 1.674169346195069,
+    "ratio_95_over_80_median": 1.5347054075867637,
+    "ratio_95_over_80_min": 1.5026521848951757,
+    "spearman_width80_width95": 0.9984154692178978,
+    "vintage": 2019
+  }
+}

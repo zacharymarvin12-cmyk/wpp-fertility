@@ -1,0 +1,14 @@
+{
+  "label": "post_hoc_spearman_abs_e_F2_vs_log_width80_wpp2019_2020_2025",
+  "labeled": "post hoc",
+  "not_a_calibration_claim": true,
+  "descriptive_only": true,
+  "n": 200,
+  "rho": 0.008327098790785272,
+  "lo": -0.1322712527763284,
+  "hi": 0.15555420932040342,
+  "se": 0.0733525972872473,
+  "B": 5000,
+  "seed": 20261119,
+  "realized_source": "WPP 2024 estimates (2021-2023 mean)"
+}

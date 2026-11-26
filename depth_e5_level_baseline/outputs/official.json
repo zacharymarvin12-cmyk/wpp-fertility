@@ -1,0 +1,29 @@
+{
+  "synthetic": false,
+  "n": 200,
+  "excluded_missing": 0,
+  "B": 5000,
+  "seed": 20261119,
+  "primary_partial": {
+    "rho": 0.5303710687035313,
+    "lo": 0.4059291881049362,
+    "hi": 0.6384032410329693,
+    "se": 0.05966217179652484
+  },
+  "call": "GO",
+  "wording": "Past miss size still predicted future miss size after accounting for both the UN's own uncertainty width and the TFR level known at forecast time (partial rho 0.53 [0.41, 0.64]; post-hoc addendum, seen window).",
+  "delta": {
+    "rho_past": 0.5170571203244646,
+    "rho_level": 0.03886244016269179,
+    "est": 0.4781946801617728,
+    "lo": 0.3120347595269597,
+    "hi": 0.6368155931228856,
+    "label": "PAST_BETTER"
+  },
+  "rho_logwidth_level": 0.8931051060933983,
+  "secondary_rel_partial": {
+    "rho": 0.5315193260829335,
+    "lo": 0.403194829159381,
+    "hi": 0.643733135381095
+  }
+}

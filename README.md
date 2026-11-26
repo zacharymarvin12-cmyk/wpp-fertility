@@ -1,0 +1,87 @@
+# Predictability of UN World Population Prospects TFR Forecast Errors, against WPP 2024 Estimates
+
+Working paper, 19 November 2026 (America/New_York), with a post-hoc TFR-level baseline addendum dated 25 November 2026.
+
+This package is a **local release candidate**. Copyright and authorship: Zachary Marvin. The intended public home is a GitHub repository named `wpp-tfr-forecast-errors` under `zacharymarvin12-cmyk` (the owner will create the empty repository and push). The author will also submit the paper to arXiv. This copy has not been pushed and no preprint has been posted from this machine.
+
+It is not a claim that WPP is inaccurate, not a forecasting product, and not a policy recommendation. Every official error is a gap **against WPP 2024 estimates**, not against an independent vital-statistics series. A public pooled-MAPE page already exists (TopDown Econ, “[WPP Projection Accuracy](https://topdownecon.com/wpp-accuracy)”); this paper does not claim to be first.
+
+## Licences
+
+- **Code** (runners, tests, analysis source): MIT. See `LICENSE`.
+- **Paper text and figures** (`paper/`, `addendum_e5/ADDENDUM.md`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See `LICENSE-paper`.
+- **Copyright holder and author:** Zachary Marvin.
+- **Third-party data:** United Nations World Population Prospects files are CC BY 3.0 IGO. See `NOTICE` for attributions, URLs, and other third-party listing pages.
+
+## What is in this package
+
+| Path | Role |
+|---|---|
+| `paper/PAPER.pdf`, `paper/PAPER.md`, `paper/PAPER.tex` | Public paper (licence-cleaned rebuild of the accepted living paper). |
+| `addendum_e5/` | E5 TFR-level baseline addendum, extract-only number check, and this package's checksums. |
+| `depth_e5_level_baseline/` | E5 code, tests, pre-registration, and official result JSON (authority for Section 6). |
+| `repro-bundle/` | Hash-locked snapshot that reproduces the parent table and gate zero / E1–E4. **Byte-identical** to the frozen research bundle (`MANIFEST.sha256` file sha `3a0bddc3…`, 337 entries). It is a research snapshot: some files inside it still carry historical “INTERNAL ONLY” / “licence TBD” markings. Those markings are superseded by `LICENSE` and `LICENSE-paper` in this package. Use `paper/PAPER.pdf`, not `repro-bundle/PAPER.pdf`, as the public paper (the snapshot paper predates the E5 addendum). |
+| `NOTICE` | Third-party data attributions and terms. |
+
+## Headline results
+
+All values below are copied from the official JSON authorities. Display rounding matches the paper (decimal half-up unless the paper prints more digits).
+
+**Parent signed-error table** (`repro-bundle/lab/products/wpp-tfr-error-table/outputs/heldout.json`, sha256 `1d6cbac2a70190671556377ab618e47caec349469c6d9ddb740d99941a0f9ae8`): among 200 countries, signed TFR errors in 2015–20 and 2020–25 (partial), both against WPP 2024 estimates, had Spearman ρ = 0.7398217729775414, country-bootstrap 95% CI [0.649568777349897, 0.8121503924980591], n = 200, B = 5,000, seed 20261119 (paper display: 0.7398 [0.6496, 0.8122]; rounded headline 0.74 [0.65, 0.81]). Call: PASS (pre-set line: CI lower bound ≥ 0.3).
+
+A descriptive own-vintage rescore of an earlier pair (same file) was ρ = 0.21524025224418394, 95% CI [0.055419945960166514, 0.3605933870770636], n = 194 (paper: 0.2152 [0.0554, 0.3606]; rounded 0.22). Post-hoc partial ρ of the two held-out errors given the shared 2024 revision term (`outputs/posthoc.json`): 0.6031354389062914, 95% CI [0.46455214634658765, 0.7170878951427158], n = 200 (paper rounded headline 0.60 [0.47, 0.72]).
+
+**E1** (`depth_e1/outputs/official.json` in the snapshot, sha256 `18c95bb47e541191c55f88ceae15293d676d4959ba5a7e16333b88178e5a50ba`): the primary partial Spearman of future vs past absolute error given log(WPP 2019 80% width) is 0.5309783510734284, 95% CI [0.408297588071263, 0.6384562882856823], n = 200, B = 5,000, seed 20261119 (paper official display 0.530978 [0.408298, 0.638456]; abstract 0.53 [0.41, 0.64]). Raw |e| Spearman 0.5170571203244646. Call: GO.
+
+**E5 post-hoc addendum, same seen window** (`depth_e5_level_baseline/outputs/official.json`, sha256 `a2f1d611e79f3ad28a3b7b6ccbc8b4d59485bbf8259a5ac9d05ce850def4a4a8`): adding the TFR level known at forecast time (L19) leaves |e| persistence essentially unchanged. Primary partial ρ given log width + L19 = 0.5303710687035313, 95% CI [0.4059291881049362, 0.6384032410329693], n = 200 (paper: 0.530 [0.406, 0.638]; rounded 0.53 [0.41, 0.64]). ρ(past |e|, future |e|) = 0.5170571203244646; ρ(L19, future |e|) = 0.03886244016269179 (paper: 0.517 and 0.039). Paired Δ = past − level = 0.4781946801617728, 95% CI [0.3120347595269597, 0.6368155931228856], label PAST_BETTER (paper: +0.478 [+0.312, +0.637]). Call: GO. This is not an independent replication of E1.
+
+Registered E5 wording (verbatim from official.json `wording`):
+
+> Past miss size still predicted future miss size after accounting for both the UN's own uncertainty width and the TFR level known at forecast time (partial rho 0.53 [0.41, 0.64]; post-hoc addendum, seen window).
+
+**E2** (same 2021–23 window; robustness, not an independent replication): 4/4 vintage pairs GO; verdict `E1_ROBUST_TO_VINTAGE`. Partial Spearmans from `depth_e2_vintages/outputs/official.json`: 0.4368 [0.3010, 0.5601], 0.7109 [0.6187, 0.7884], 0.3804 [0.2464, 0.5037], 0.5329 [0.4200, 0.6304] (paper range 0.38–0.71; every CI lower bound at or above 0.24).
+
+**E3** (descriptive areas, same window): Africa 0.5960 [0.3710, 0.7592], n=57; Asia 0.5879 [0.3642, 0.7529], n=51; Latin America and the Caribbean 0.7572 [0.5488, 0.8811], n=38; Europe 0.1392 [−0.2058, 0.4524], n=39. Area-label permutation p = 0.0020, B = 5,000, seed 20261119. Do not write “no persistence in Europe.”
+
+**Gate zero:** official signed partial given recency and TFR level 0.7033 [0.6032, 0.7861], n = 196, from `depth_gate0/outputs/official.json` (exact 0.7033215486171774 [0.6031584012044904, 0.7861497018686895]). Call: GO.
+
+## Limitations
+
+These travel with every result; the full list is Section 4 of the paper.
+
+1. Every official error subtracts a realized value from the same WPP 2024 estimates release. Persistence is of forecast-versus-WPP-2024-estimate gaps, not gaps against independent vital statistics.
+2. E2, E3, E4, and E5 are secondary or post-hoc analyses of the same 2021–23 window already scored by E1 in aggregate. They are not tests of a new unseen window.
+3. A single fresh realized window (2021–23, COVID-era fertility); F2 compares a 5-year period forecast to a 3-year realized mean; F1 is not independently held out from the screen S2 window (they share 2016–2020 realized years).
+4. E3 per-area samples are small. A near-zero association of prediction-interval width with future |e| is descriptive only; coverage was not tested.
+5. E4 is an in-sample product table, not a test, and has not been validated on an unseen window.
+6. No causal mechanism is identified. Novelty is “not found in the opened sources,” not a systematic literature claim.
+
+## How to reproduce
+
+Data for the snapshot are bundled, so the main reproduction needs **no network** after the Python environment is created. Creating the environment from `requirements.lock` may need network once unless the wheels are already cached. Use CPython 3.13. The pinned versions are numpy 2.5.5, pandas 2.3.3, and pytest 8.3.4.
+
+```bash
+# 1. Parent table + gate zero + E1–E4 (offline once the venv exists). ~2–3 minutes, one core.
+cp -a repro-bundle /tmp/wpp_tfr && cd /tmp/wpp_tfr
+python3 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements.lock
+./run_all.sh --out-dir ./out_rerun --no-pdf
+# exit 0 and out_rerun/SUMMARY.json "reproduced": true  <=> headline numbers match
+# Expected: 0 paper-number mismatches; frozen JSON leaves identical except timing fields.
+
+# 2. E5 addendum (same venv; uses the snapshot's depth_e1 code via a path shim; no network).
+# From this package root, after the venv in step 1 exists (or a sibling venv):
+scripts/run_e5.sh /tmp/wpp_tfr/.venv/bin/python /tmp/e5_rerun
+python3 addendum_e5/number_check.py
+```
+
+`scripts/run_e5.sh` writes a fresh `official.json` and reports whether numeric leaves match `depth_e5_level_baseline/outputs/official.json` (sha256 `a2f1d611…`).
+
+The frozen snapshot also verifies its own `MANIFEST.sha256` (337 files) before and after `run_all.sh`. That manifest must remain unchanged.
+
+## Citation
+
+> Zachary Marvin (2026). Predictability of UN World Population Prospects TFR Forecast Errors, against WPP 2024 Estimates. Working paper.
+
+A machine-readable record is in `CITATION.cff`. After the repository and arXiv identifier exist, those locators can be added to the citation.
+
+Data citation: United Nations, Department of Economic and Social Affairs, Population Division (2024). *World Population Prospects 2024, Online Edition*. https://population.un.org/wpp/ (CC BY 3.0 IGO).
