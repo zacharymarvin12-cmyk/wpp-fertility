@@ -22,6 +22,8 @@ out_rerun/
 # TeX / tectonic intermediates (the shipped PAPER.pdf is kept)
 *.aux
 *.log
+# Frozen official-run logs are part of repro-bundle/MANIFEST.sha256 and must be tracked.
+!**/official_run.log
 *.out
 *.toc
 *.xdv
