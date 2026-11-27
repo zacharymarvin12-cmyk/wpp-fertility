@@ -12,6 +12,7 @@ It is not a claim that WPP is inaccurate, not a forecasting product, and not a p
 - **Paper text and figures** (`paper/`, `addendum_e5/ADDENDUM.md`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See `LICENSE-paper`.
 - **Copyright holder and author:** Zachary Marvin.
 - **Third-party data:** United Nations World Population Prospects files are CC BY 3.0 IGO. See `NOTICE` for attributions, URLs, and other third-party listing pages.
+- **Third-party wheels** under `tools/offline/wheelhouse/` (optional, for offline installs): upstream MIT, BSD, or Apache 2.0 licences, also recorded in `NOTICE`. They are not covered by this package's MIT licence.
 
 ## What is in this package
 
@@ -20,8 +21,9 @@ It is not a claim that WPP is inaccurate, not a forecasting product, and not a p
 | `paper/PAPER.pdf`, `paper/PAPER.md`, `paper/PAPER.tex` | Public paper (licence-cleaned rebuild of the accepted living paper). |
 | `addendum_e5/` | E5 TFR-level baseline addendum, extract-only number check, and this package's checksums. |
 | `depth_e5_level_baseline/` | E5 code, tests, pre-registration, and official result JSON (authority for Section 6). |
-| `repro-bundle/` | Hash-locked snapshot that reproduces the parent table and gate zero / E1–E4. **Byte-identical** to the frozen research bundle (`MANIFEST.sha256` file sha `3a0bddc3…`, 337 entries). It is a research snapshot: some files inside it still carry historical “INTERNAL ONLY” / “licence TBD” markings. Those markings are superseded by `LICENSE` and `LICENSE-paper` in this package. Use `paper/PAPER.pdf`, not `repro-bundle/PAPER.pdf`, as the public paper (the snapshot paper predates the E5 addendum). |
-| `NOTICE` | Third-party data attributions and terms. |
+| `repro-bundle/` | Hash-locked snapshot that reproduces the parent table and gate zero / E1–E4. **Byte-identical** to the frozen research bundle (`MANIFEST.sha256` file sha `3a0bddc3…`, 337 entries). See “Hash-locked historical text” below. Use `paper/PAPER.pdf`, not `repro-bundle/PAPER.pdf`, as the public paper (the snapshot paper predates the E5 addendum). |
+| `tools/offline/wheelhouse/` | Hash-pinned CPython 3.13 / x86_64 Linux wheels for an offline `pip` install. See `tools/offline/README.md`. |
+| `NOTICE` | Third-party data and wheel attributions and terms. |
 
 ## Headline results
 
@@ -56,27 +58,64 @@ These travel with every result; the full list is Section 4 of the paper.
 5. E4 is an in-sample product table, not a test, and has not been validated on an unseen window.
 6. No causal mechanism is identified. Novelty is “not found in the opened sources,” not a systematic literature claim.
 
+## Hash-locked historical text
+
+The following files are left byte-identical so that hash verification and official reruns still pass. They are **not** the public paper, and this package's `LICENSE` / `LICENSE-paper` supersede any historical licence banners they contain. They still include internal role names, review markers, and `/workspace` path literals:
+
+- `repro-bundle/` as a whole (including `PAPER.md` / `PAPER.pdf`, review-note filenames such as `CRITIC_*.md` and `COLDSTART_ANALYST.md`, and frozen source that hard-codes `/workspace/lab`, rewritten in memory at run time by `tools/pathshim`).
+- `repro-bundle/lab/products/wpp-tfr-error-table/depth_e2_vintages/outputs/official_run.log` and `depth_e3_regions/outputs/official_run.log` each have a `CMD=` line that begins `cd /workspace/lab/products/wpp-tfr-error-table/...`. Those two logs are part of `MANIFEST.sha256` (337 files).
+- `depth_e5_level_baseline/PREREG.md`, `AMENDMENTS.md`, and `CRITIC_CLEARED_E5` (outside the snapshot; required for the official E5 unlock). Their contents are not edited in this package.
+
 ## How to reproduce
 
-Data for the snapshot are bundled, so the main reproduction needs **no network** after the Python environment is created. Creating the environment from `requirements.lock` may need network once unless the wheels are already cached. Use CPython 3.13. The pinned versions are numpy 2.5.5, pandas 2.3.3, and pytest 8.3.4.
+Data and a hash-pinned wheelhouse are bundled, so the main reproduction needs **no network**. Use CPython 3.13. The pinned versions are numpy 2.5.5, pandas 2.3.3, and pytest 8.3.4. The shipped wheels are for CPython 3.13 on x86_64 Linux; on another platform see `tools/offline/README.md`.
 
 ```bash
-# 1. Parent table + gate zero + E1–E4 (offline once the venv exists). ~2–3 minutes, one core.
-cp -a repro-bundle /tmp/wpp_tfr && cd /tmp/wpp_tfr
-python3 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements.lock
+# From the package root (the clone). mktemp avoids clobbering a leftover directory.
+ROOT="$(pwd)"
+WORKDIR=$(mktemp -d)
+cp -a "$ROOT/repro-bundle" "$WORKDIR/wpp_tfr"
+cd "$WORKDIR/wpp_tfr"
+
+# 1. Parent table + gate zero + E1–E4. Offline. ~2–3 minutes, one core.
+python3 -m venv .venv
+.venv/bin/pip install --no-index --find-links "$ROOT/tools/offline/wheelhouse" \
+  --require-hashes -r requirements.lock
+# Alternative, if you have network and are not using the shipped wheels:
+#   .venv/bin/pip install --require-hashes -r requirements.lock
 ./run_all.sh --out-dir ./out_rerun --no-pdf
 # exit 0 and out_rerun/SUMMARY.json "reproduced": true  <=> headline numbers match
-# Expected: 0 paper-number mismatches; frozen JSON leaves identical except timing fields.
+# Expected: 136 tests passed; 0 paper-number mismatches;
+# frozen JSON leaves identical except timing fields.
+# run_all.sh also checks MANIFEST.sha256 (337 files) before and after; it must stay unchanged.
 
 # 2. E5 addendum (same venv; uses the snapshot's depth_e1 code via a path shim; no network).
-# From this package root, after the venv in step 1 exists (or a sibling venv):
-scripts/run_e5.sh /tmp/wpp_tfr/.venv/bin/python /tmp/e5_rerun
+# Back at the package root. scripts/run_e5.sh deletes its out-dir first.
+cd "$ROOT"
+E5OUT=$(mktemp -d)
+scripts/run_e5.sh "$WORKDIR/wpp_tfr/.venv/bin/python" "$E5OUT"
 python3 addendum_e5/number_check.py
+# number_check.py uses only the stdlib, so system python3 is fine.
+
+# 3. Optional: E5 unit tests (16), not part of the 136 tests in step 1.
+"$WORKDIR/wpp_tfr/.venv/bin/pytest" -q "$ROOT/depth_e5_level_baseline/tests"
 ```
 
 `scripts/run_e5.sh` writes a fresh `official.json` and reports whether numeric leaves match `depth_e5_level_baseline/outputs/official.json` (sha256 `a2f1d611…`).
 
-The frozen snapshot also verifies its own `MANIFEST.sha256` (337 files) before and after `run_all.sh`. That manifest must remain unchanged.
+### Public PDF (optional)
+
+The public paper is `paper/PAPER.pdf`. Rebuilding it is not required to check the numbers. The recipe is tectonic 0.17.0 on `paper/PAPER.tex`. pandoc is **not** needed for this rebuild (it is not typically on PATH). A first tectonic use may need the network to fetch a TeX support bundle, unless a cache is already present.
+
+```bash
+cd paper
+SOURCE_DATE_EPOCH=1795710000 tectonic -X compile PAPER.tex
+# Expected sha256:
+# 346b089ed5e8ab5e8b23fa44c3f8fb8609b87768b35e7737021f7541762b6965
+# (12 pages; PDF author metadata “Zachary Marvin”).
+```
+
+The snapshot PDF inside `repro-bundle/` is a different, earlier file (10 pages). `run_all.sh` can rebuild it when `--no-pdf` is omitted, if tectonic is on PATH; that step is optional and also needs a support-bundle cache or network on first use.
 
 ## Citation
 

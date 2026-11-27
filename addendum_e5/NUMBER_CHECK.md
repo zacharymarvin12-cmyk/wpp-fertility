@@ -50,7 +50,7 @@ The reviewer-accepted safe line (E5 result check, 25 November 2026, 2:17 PM ET),
 | 38 | RESULTS secondary CI [0.403, 0.644] | `RESULTS.md` | string present | [0.403, 0.644] | present | yes |  |
 | 39 | RESULTS official sha prefix a2f1d611 | `RESULTS.md` | string present | a2f1d611 | present | yes |  |
 | 40 | RESULTS registered wording | `RESULTS.md` | string present | Past miss size still predicted future miss size after accounting for both the... | present | yes |  |
-| 41 | Critic safe line vs RESULTS.md prose | `RESULTS.md` | verbatim reviewer-accepted safe line | absent from RESULTS.md (registered wording used instead) | absent | yes | NOT a numeric mismatch; the reviewer-accepted safe line was carried verbatim. Rounded partial 0.53 [0.41,... |
+| 41 | Safe line vs RESULTS.md prose | `RESULTS.md` | verbatim reviewer-accepted safe line | absent from RESULTS.md (registered wording used instead) | absent | yes | NOT a numeric mismatch; the reviewer-accepted safe line was carried verbatim. Rounded partial 0.53 [0.41,... |
 | 42 | ADDENDUM reviewer-accepted safe line verbatim | `ADDENDUM.md` | string present | Post-hoc, on the same seen window: adding the TFR level known at forecast tim... | present | yes |  |
 | 43 | ADDENDUM registered wording verbatim | `ADDENDUM.md` | string present | Past miss size still predicted future miss size after accounting for both the... | present | yes |  |
 | 44 | ADDENDUM primary 0.530 [0.406, 0.638] | `ADDENDUM.md` | string present | 0.530 [0.406, 0.638] | present | yes |  |
@@ -69,7 +69,7 @@ The reviewer-accepted safe line (E5 result check, 25 November 2026, 2:17 PM ET),
 | 57 | ADDENDUM secondary 0.893 | `ADDENDUM.md` | string present | 0.893 | present | yes |  |
 | 58 | ADDENDUM secondary partial 0.532 [0.403, 0.644] | `ADDENDUM.md` | string present | 0.532 [0.403, 0.644] | present | yes |  |
 | 59 | ADDENDUM PREREG prefix a77a82da | `ADDENDUM.md` | string present | a77a82da | present | yes |  |
-| 60 | reviewer-accepted safe line (review record) | the independent-review record | verbatim safe line | Post-hoc, on the same seen window: adding the TFR level known at forecast tim... | present | yes |  |
+| 60 | reviewer-accepted safe line (review record) | the internal reproducibility-check record | verbatim safe line | Post-hoc, on the same seen window: adding the TFR level known at forecast tim... | present | yes |  |
 | 61 | official.json wording == registered wording | `official.json` | wording | Past miss size still predicted future miss size after accounting for both the... | matches REGISTERED | yes |  |
 | 62 | synthetic flag is false | `official.json` | synthetic | False | False | yes |  |
 

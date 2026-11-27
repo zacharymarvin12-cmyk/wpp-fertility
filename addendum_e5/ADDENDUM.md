@@ -16,7 +16,7 @@ Post-hoc, on the same seen window already scored by E1 (WPP 2019 forecasts for 2
 - `depth_e5_level_baseline/RESULTS.md`
 - `depth_e5_level_baseline/outputs/official.json` and `outputs/official.sha256`
 - `depth_e5_level_baseline/PREREG.md`, `AMENDMENTS.md` (A1), `CRITIC_CLEARED_E5` (pre-registration unlock token; filename retained because the official runner requires it)
-- Independent review: E5 result check, 25 November 2026, 2:17 PM ET, ACCEPT
+- Internal reproducibility check (accepted): E5 result check, 25 November 2026, 2:17 PM ET
 - Frozen snapshot pointer: `repro-bundle/MANIFEST.sha256` (file sha `3a0bddc3…`, unchanged)
 
 See `NUMBER_CHECK.md` for the extraction check of every number above against official.json / RESULTS.md.

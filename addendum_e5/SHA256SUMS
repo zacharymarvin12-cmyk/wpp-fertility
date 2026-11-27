@@ -1,7 +1,7 @@
 # SHA256SUMS — wpp-tfr E5 addendum (public package layout).
 # Verify from this directory: sha256sum -c SHA256SUMS
-7c1c01c2bfa50be6f2e5da2b188a501af6250986704c058489207236df8deacf  ADDENDUM.md
-296dd1398c42867880358b079443e8ca4518bf36bad8ba063b89bfcabadb00c6  NUMBER_CHECK.md
+b4093fbe8909a3b3ae0d00e5cef280a3691a73867de3fc6e905f1717c5c6457f  ADDENDUM.md
+fe433ab04eca1ac836375b341ca0ddf82b712d64977aa41c051b46530b46e21d  NUMBER_CHECK.md
 bc02393e280c43a13983c703d90f815d4586e4a02c8c7eb38dd912e7e1c1e7db  number_check.py
 c9be20fcd8eb43263ca905a42246ff96965f1047b0b9e5dccd6198c5c566a06d  ../depth_e5_level_baseline/RESULTS.md
 a2f1d611e79f3ad28a3b7b6ccbc8b4d59485bbf8259a5ac9d05ce850def4a4a8  ../depth_e5_level_baseline/outputs/official.json

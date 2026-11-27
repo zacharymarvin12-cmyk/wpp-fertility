@@ -110,14 +110,12 @@
 
 \title{Predictability of UN World Population Prospects TFR Forecast
 Errors, against WPP 2024 Estimates}
-\author{}
-\date{}
+\author{Zachary Marvin}
+\date{19 November 2026 (America/New\_York)}
 
 \begin{document}
 \maketitle
 
-\textbf{Zachary Marvin}\\
-19 November 2026 (America/New\_York)\\
 \textbf{Paper and figures:} \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
 Code in this package: \href{https://opensource.org/licenses/MIT}{MIT}.
 Copyright \copyright{} 2026 Zachary Marvin.
@@ -128,11 +126,11 @@ fertility rate (TFR) forecast errors persist from one vintage to the
 next, \textbf{against WPP 2024 estimates}. It is not a claim that WPP is
 inaccurate, not a public product, and not a policy recommendation.
 
-\textbf{Review status.} Parent signed-error table: independent reviewer ACCEPT SHIP,
+\textbf{Review status.} Parent signed-error table: internal reproducibility check (accepted),
 18 November 2026. Gate zero: official GO; output
-independently reproduced by the independent reviewer (not a full result review). E1:
-independent reviewer ACCEPT GO. E2: independent reviewer ACCEPT (\texttt{E1\_ROBUST\_TO\_VINTAGE}).
-E3: independent reviewer ACCEPT (descriptive, no verdict). E4 is an in-sample product
+independently reproduced in an internal reproducibility check (not a full result review). E1:
+internal reproducibility check (accepted, GO). E2: internal reproducibility check (accepted; \texttt{E1\_ROBUST\_TO\_VINTAGE}).
+E3: internal reproducibility check (accepted; descriptive, no verdict). E4 is an in-sample product
 table, not a test; it has not been validated on an unseen window
 (validation planned on a future WPP release; Section 3.6).
 
@@ -200,7 +198,7 @@ A pre-registered gate-zero test then asked whether past signed TFR
 forecast error still ranks with future signed error after controlling
 for years since the last census or included DHS and for the TFR level,
 against WPP 2024 estimates. The official call is GO; output
-independently reproduced by the independent reviewer (not a full result review). The
+independently reproduced in an internal reproducibility check (not a full result review). The
 following wording is taken from the official results file and is not
 stronger than that file:
 
@@ -305,7 +303,7 @@ changed afterward.
 
 \section{3. Results}\label{results}
 
-\subsection{3.1 Parent signed-error table (independent reviewer: ACCEPT SHIP)}\label{parent-signed-error-table-independent-reviewer-accept-ship}
+\subsection{3.1 Parent signed-error table (internal reproducibility check: accepted)}\label{parent-signed-error-table-internal-reproducibility-check-accepted}
 
 The parent safe line is quoted in Section 1. Exact official figures, all
 against WPP 2024 estimates except the labeled own-vintage re-score, are
@@ -320,7 +318,7 @@ the 0.74, 0.60, and 0.22 in the parent safe line. They are signed-error
 results and are not the E1 \textbar e\textbar{} partial.
 
 \subsection{3.2 Gate zero (official GO; output independently reproduced
-by the independent reviewer, not a full result
+in an internal reproducibility check, not a full result
 review)}\label{gate-zero-official-go-output-independently-reproduced-by-the-independent-reviewer-not-a-full-result-review}
 
 After controlling for years since the last census or included DHS and
@@ -328,15 +326,15 @@ for the TFR level, the official partial Spearman of past versus future
 signed TFR forecast error, against WPP 2024 estimates, is 0.7033,
 country-bootstrap 95\% CI {[}0.6032, 0.7861{]}, n = 196, B = 5,000, seed
 20261119. The official call is GO (the KILL line was CI-lo \textless{}
-0.2). The independent reviewer reproduced \path{official.json} identically
+0.2). An internal reproducibility check reproduced \path{official.json} identically
 on every key except timing (0.7033 {[}0.6032, 0.7861{]}, n = 196). The
 raw Spearman is 0.7331 {[}0.6432, 0.8095{]}, n = 196. The
 shared-revision co-headline is 0.5991 {[}0.4559, 0.7162{]}, n = 196.
 Four countries were dropped for missing recency, as named in Section 2.
 The RESULTS wording quoted in Section 1 travels with this result.
 
-\subsection{3.3 E1 primary (independent reviewer: ACCEPT
-GO)}\label{e1-primary-independent-reviewer-accept-go}
+\subsection{3.3 E1 primary (internal reproducibility check: accepted,
+GO)}\label{e1-primary-internal-reproducibility-check-accepted-go}
 
 \begin{quote}
 Across 200 countries, how far the UN's 2017 fertility projections for
@@ -387,7 +385,7 @@ never says that WPP intervals are miscalibrated or calibrated on
 average.
 
 \subsection{3.4 E2: vintage robustness --- secondary analysis of a seen
-window (independent reviewer: ACCEPT)}\label{e2-vintage-robustness-secondary-analysis-of-a-seen-window-independent-reviewer-accept}
+window (internal reproducibility check: accepted)}\label{e2-vintage-robustness-secondary-analysis-of-a-seen-window-internal-reproducibility-check-accepted}
 
 This section is a \textbf{secondary analysis of a seen window}: the same
 2021--23 window as E1 (seen in aggregate), against WPP 2024 estimates.
@@ -450,7 +448,7 @@ P4 & 2012 & 2017 & 0.5329 & {[}0.4200, 0.6304{]} \\
 }
 
 \subsection{3.5 E3: area description --- secondary analysis of a seen
-window (independent reviewer: ACCEPT, no
+window (internal reproducibility check: accepted, no
 verdict)}\label{e3-area-description-secondary-analysis-of-a-seen-window-independent-reviewer-accept-no-verdict}
 
 This section is a \textbf{secondary analysis of a seen window}: the same
@@ -530,7 +528,7 @@ claim that the pattern holds in every region or that it is confined to
 Africa.
 
 \textbf{Post hoc, descriptive, not a cause} (computed in a temporary
-copy by the independent reviewer; not in \path{official.json}): European misses were smaller and
+copy during an internal reproducibility check; not in \path{official.json}): European misses were smaller and
 more uniform, which limits ranking. These figures describe miss sizes,
 not TFR levels, and are not presented as the cause of the weaker
 \textbar e\textbar{} ranking. Range restriction is a plausible reason

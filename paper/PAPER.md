@@ -6,7 +6,7 @@ Paper and figures: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Co
 
 This note records pre-registered and secondary tests of whether UN *World Population Prospects* (WPP) medium-variant total fertility rate (TFR) forecast errors persist from one vintage to the next, **against WPP 2024 estimates**. It is not a claim that WPP is inaccurate, not a public product, and not a policy recommendation.
 
-**Review status.** Parent signed-error table: independent reviewer ACCEPT SHIP, 18 November 2026. Gate zero: official GO; output independently reproduced by the independent reviewer (not a full result review). E1: independent reviewer ACCEPT GO. E2: independent reviewer ACCEPT (`E1_ROBUST_TO_VINTAGE`). E3: independent reviewer ACCEPT (descriptive, no verdict). E4 is an in-sample product table, not a test; it has not been validated on an unseen window (validation planned on a future WPP release; Section 3.6).
+**Review status.** Parent signed-error table: internal reproducibility check (accepted), 18 November 2026. Gate zero: official GO; output independently reproduced in an internal reproducibility check (not a full result review). E1: internal reproducibility check (accepted, GO). E2: internal reproducibility check (accepted; `E1_ROBUST_TO_VINTAGE`). E3: internal reproducibility check (accepted; descriptive, no verdict). E4 is an in-sample product table, not a test; it has not been validated on an unseen window (validation planned on a future WPP release; Section 3.6).
 
 ## Abstract
 
@@ -28,7 +28,7 @@ The laboratory previously built an internal per-country lookup of signed TFR for
 
 Do not substitute this 0.74 signed figure for the E1 |e| partial 0.53 below.
 
-A pre-registered gate-zero test then asked whether past signed TFR forecast error still ranks with future signed error after controlling for years since the last census or included DHS and for the TFR level, against WPP 2024 estimates. The official call is GO; output independently reproduced by the independent reviewer (not a full result review). The following wording is taken from the official results file and is not stronger than that file:
+A pre-registered gate-zero test then asked whether past signed TFR forecast error still ranks with future signed error after controlling for years since the last census or included DHS and for the TFR level, against WPP 2024 estimates. The official call is GO; output independently reproduced in an internal reproducibility check (not a full result review). The following wording is taken from the official results file and is not stronger than that file:
 
 > Past signed TFR forecast error still ranks with future error after the registered quality and TFR-level controls (partial ρ 0.70, CI-lo 0.60). The shared-revision co-headline remains positive (0.60, CI-lo 0.46). This is gate zero only, internal paper groundwork, not a claim that WPP is inaccurate, and not a public product. F1 is not independently held out from screen S2 (ρ = 0.95); F2's realized years are new.
 
@@ -58,15 +58,15 @@ The primary DEPTH question (E1) is whether absolute miss size, |e|, persists aft
 
 ## 3. Results
 
-### 3.1 Parent signed-error table (independent reviewer: ACCEPT SHIP)
+### 3.1 Parent signed-error table (internal reproducibility check: accepted)
 
 The parent safe line is quoted in Section 1. Exact official figures, all against WPP 2024 estimates except the labeled own-vintage re-score, are as follows. The primary signed Spearman of e_F1 and e_F2 is 0.7398, 95% CI [0.6496, 0.8122], n = 200, B = 5,000, seed 20261119 (PASS; the pre-set pass line was CI-lo ≥ 0.3). A post-hoc partial Spearman given the 2022→2024 revision term is 0.60 [0.46, 0.72], n = 200, B = 2,000, seed 1. An own-vintage re-score of an earlier screen pair, against each vintage's own later estimates rather than WPP 2024, is 0.2152 [0.0554, 0.3606], n = 194. These three rounded figures are the 0.74, 0.60, and 0.22 in the parent safe line. They are signed-error results and are not the E1 |e| partial.
 
-### 3.2 Gate zero (official GO; output independently reproduced by the independent reviewer, not a full result review)
+### 3.2 Gate zero (official GO; output independently reproduced in an internal reproducibility check, not a full result review)
 
-After controlling for years since the last census or included DHS and for the TFR level, the official partial Spearman of past versus future signed TFR forecast error, against WPP 2024 estimates, is 0.7033, country-bootstrap 95% CI [0.6032, 0.7861], n = 196, B = 5,000, seed 20261119. The official call is GO (the KILL line was CI-lo < 0.2). The independent reviewer reproduced `official.json` identically on every key except timing (0.7033 [0.6032, 0.7861], n = 196). The raw Spearman is 0.7331 [0.6432, 0.8095], n = 196. The shared-revision co-headline is 0.5991 [0.4559, 0.7162], n = 196. Four countries were dropped for missing recency, as named in Section 2. The RESULTS wording quoted in Section 1 travels with this result.
+After controlling for years since the last census or included DHS and for the TFR level, the official partial Spearman of past versus future signed TFR forecast error, against WPP 2024 estimates, is 0.7033, country-bootstrap 95% CI [0.6032, 0.7861], n = 196, B = 5,000, seed 20261119. The official call is GO (the KILL line was CI-lo < 0.2). An internal reproducibility check reproduced `official.json` identically on every key except timing (0.7033 [0.6032, 0.7861], n = 196). The raw Spearman is 0.7331 [0.6432, 0.8095], n = 196. The shared-revision co-headline is 0.5991 [0.4559, 0.7162], n = 196. Four countries were dropped for missing recency, as named in Section 2. The RESULTS wording quoted in Section 1 travels with this result.
 
-### 3.3 E1 primary (independent reviewer: ACCEPT GO)
+### 3.3 E1 primary (internal reproducibility check: accepted, GO)
 
 > Across 200 countries, how far the UN's 2017 fertility projections for 2015–20 missed (against WPP 2024 estimates) strongly predicted how far its 2019 projections for 2020–25 missed in 2021–23 (partial Spearman 0.53, 95% CI 0.41–0.64), even after accounting for the width of the UN's own 80% uncertainty interval, which on its own did not rank countries by future miss size.
 
@@ -78,7 +78,7 @@ The already-seen analogue, reported next to E1 as context and not as a second in
 
 The UN's 2019 80% prediction-interval width did not rank countries by future miss size in this window. The Spearman of |e_F2| with log(WPP 2019 80% width) is 0.008327, n = 200. A **post-hoc** country-bootstrap 95% CI is [−0.132271, 0.155554], SE = 0.073353, B = 5,000, seed 20261119. This is a supporting observation only (reviewer: MEDIUM). It is not a headline and not a calibration claim. Coverage was not tested. The caveats that travel with it are: one window; a five-year prediction interval mixed with a three-year realized mean; and COVID-era realized years. This note never says that WPP intervals are miscalibrated or calibrated on average.
 
-### 3.4 E2: vintage robustness — secondary analysis of a seen window (independent reviewer: ACCEPT)
+### 3.4 E2: vintage robustness — secondary analysis of a seen window (internal reproducibility check: accepted)
 
 This section is a **secondary analysis of a seen window**: the same 2021–23 window as E1 (seen in aggregate), against WPP 2024 estimates. It is robustness, not an independent replication.
 
@@ -97,7 +97,7 @@ Table 1 reports the width-controlled partial Spearmans, all n = 200, B = 5,000, 
 | P3 | 2012 | 2019 | 0.3804 | [0.2464, 0.5037] |
 | P4 | 2012 | 2017 | 0.5329 | [0.4200, 0.6304] |
 
-### 3.5 E3: area description — secondary analysis of a seen window (independent reviewer: ACCEPT, no verdict)
+### 3.5 E3: area description — secondary analysis of a seen window (internal reproducibility check: accepted, no verdict)
 
 This section is a **secondary analysis of a seen window**: the same 2021–23 window as E1 (seen in aggregate), against WPP 2024 estimates. There is no GO or KILL call.
 
@@ -118,7 +118,7 @@ Table 2 reports the official per-area |e| partials given log(WPP 2019 80% width 
 
 The four large-area point partials differed more than chance would suggest under exchangeable area labels. The observed range is 0.6181 (0.1392 to 0.7572). The area-label permutation test gives p = 0.0020, B = 5,000, seed 20261119, n_primary = 200. Reviewer confidence is MEDIUM. The heterogeneity permutation also reflects between-area differences in the spread of |e| and PI width, not only differences in persistence. This is one test on a seen window. Per-area samples are small (pre-registered seen-pair MDEs 0.28–0.48). This note does not claim that the pattern holds in every region or that it is confined to Africa.
 
-**Post hoc, descriptive, not a cause** (computed in a temporary copy by the independent reviewer; not in `official.json`): European misses were smaller and more uniform, which limits ranking. These figures describe miss sizes, not TFR levels, and are not presented as the cause of the weaker |e| ranking. Range restriction is a plausible reason the ranking is weaker; it is not proven. Past |e| IQR is 0.126 in Europe versus 0.18–0.29 elsewhere; future |e| IQR is 0.145 versus 0.27–0.34; Europe's 80% PI width has median 0.243 and IQR 0.020; the revision-term SD is 0.06 versus 0.12–0.16; the signed Spearman in Europe is 0.59. Leaving Europe out of the pooled partial raises it to 0.59; dropping Latin America and the Caribbean lowers it to 0.48.
+**Post hoc, descriptive, not a cause** (computed in a temporary copy during an internal reproducibility check; not in `official.json`): European misses were smaller and more uniform, which limits ranking. These figures describe miss sizes, not TFR levels, and are not presented as the cause of the weaker |e| ranking. Range restriction is a plausible reason the ranking is weaker; it is not proven. Past |e| IQR is 0.126 in Europe versus 0.18–0.29 elsewhere; future |e| IQR is 0.145 versus 0.27–0.34; Europe's 80% PI width has median 0.243 and IQR 0.020; the revision-term SD is 0.06 versus 0.12–0.16; the signed Spearman in Europe is 0.59. Leaving Europe out of the pooled partial raises it to 0.59; dropping Latin America and the Caribbean lowers it to 0.48.
 
 ### 3.6 E4: in-sample product table — not a test (in-sample, not validated on an unseen window)
 

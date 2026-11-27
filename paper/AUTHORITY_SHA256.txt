@@ -1,9 +1,9 @@
 # Authority hashes of the accepted living paper, recorded before public-facing cleanup.
 # Scientific numbers were not changed. The originating archive was not edited.
 #
-# Accepted living PAPER.md (25 Nov 2026 packaging, independent reviewer ACCEPT):
+# Accepted living PAPER.md (25 Nov 2026 packaging, internal reproducibility check (accepted)):
 #   sha256  c248ada6e9b888385c4c464ef8487336986ef23f064228490ec089dfa3b73654
-# Accepted living PAPER.pdf (rebuilt 26 Nov 2026, independent reviewer ACCEPT):
+# Accepted living PAPER.pdf (rebuilt 26 Nov 2026, internal reproducibility check (accepted)):
 #   sha256  2cd7f350955e7b888396772fd1103f8593f8c492ca7168eaba3cc9dd98fabad1
 # Accepted living PAPER.tex (source of that PDF):
 #   sha256  7b2fa06c8316fdb3d014d8c0bbf73452faa5a75ccc109b7f04f61bf32165c309
@@ -11,5 +11,8 @@
 #   sha256  3a0bddc3cd5158e11f775cf688134c9cfd6b397049c4c76b6843ed553d901907
 #
 # The public paper/PAPER.md, PAPER.tex and PAPER.pdf in this package differ from
-# those accepted files only by licence banners, path redaction, and replacement
-# of internal role names with "independent reviewer". Headline numbers are unchanged.
+# those accepted files by licence banners, path redaction, replacement of
+# internal role names, and wording of the internal reproducibility-check
+# status (not phrased as external peer review). Headline numbers are unchanged.
+# The public PDF sha is recorded in the top-level README (it is not one of
+# the living-paper authority hashes above).
