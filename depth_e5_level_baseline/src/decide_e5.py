@@ -12,7 +12,7 @@ def decide_primary(lo, n):
     return "KILL" if lo < KILL_LO else "GO"
 
 
-HALF_E1 = 0.265  # half of E1's 0.531 (Amendment A1, Critic)
+HALF_E1 = 0.265  # half of E1's 0.531 (Amendment A1)
 
 
 def ladder_primary(call, rho=float("nan"), lo=float("nan"), hi=float("nan")):
