@@ -122,7 +122,7 @@ Projection Accuracy” (https://topdownecon.com/wpp-accuracy).
    - packaging 26.4: Apache-2.0 OR BSD-2-Clause
    - tzdata 2026.6: Apache-2.0
 
-   The other seven wheels contain no .libs/ directory and no bundled
+   The other eight wheels contain no .libs/ directory and no bundled
    third-party shared libraries.
 
    Project pages: https://pypi.org/project/<name>/<version>/
