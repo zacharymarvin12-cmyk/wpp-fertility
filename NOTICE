@@ -92,3 +92,18 @@ not used.
 
 Prior art named in the paper (not shipped): TopDown Econ, “WPP
 Projection Accuracy” (https://topdownecon.com/wpp-accuracy).
+
+6. Offline Python wheels under tools/offline/wheelhouse/ (CPython 3.13,
+   x86_64 Linux). These are unmodified upstream wheels, shipped so the
+   package can be installed with the network off. They are not covered
+   by this package's MIT licence. Hashes are in
+   tools/offline/wheelhouse/SHA256SUMS and must match
+   repro-bundle/requirements.lock. Upstream licences:
+
+   - iniconfig 2.3.1, pluggy 1.7.0, pytest 8.3.4, pytz 2026.6: MIT
+   - numpy 2.5.5: BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
+   - pandas 2.3.3, python-dateutil 4.0.0: BSD-3-Clause
+   - packaging 26.4: Apache-2.0 OR BSD-2-Clause
+   - tzdata 2026.6: Apache-2.0
+
+   Project pages: https://pypi.org/project/<name>/<version>/
