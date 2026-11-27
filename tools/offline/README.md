@@ -25,5 +25,8 @@ Then install with `--no-index --find-links` as above. `SHA256SUMS` in
 this folder must match the hashes already recorded in
 `repro-bundle/requirements.lock`.
 
-The wheels are third-party distributions (MIT, BSD, or Apache 2.0; see
-`NOTICE`). They are not covered by this package's MIT licence.
+The wheels are redistributed unmodified under their own licences (see
+`NOTICE`). Most are MIT, BSD, or Apache 2.0; the numpy wheel also
+bundles OpenBLAS and libgfortran (GPL-3.0-or-later with the GCC Runtime
+Library Exception) in `numpy.libs/`. They are not covered by this
+package's MIT licence.

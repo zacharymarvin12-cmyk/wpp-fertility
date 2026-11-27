@@ -12,7 +12,7 @@ It is not a claim that WPP is inaccurate, not a forecasting product, and not a p
 - **Paper text and figures** (`paper/`, `addendum_e5/ADDENDUM.md`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See `LICENSE-paper`.
 - **Copyright holder and author:** Zachary Marvin.
 - **Third-party data:** United Nations World Population Prospects files are CC BY 3.0 IGO. See `NOTICE` for attributions, URLs, and other third-party listing pages.
-- **Third-party wheels** under `tools/offline/wheelhouse/` (optional, for offline installs): upstream MIT, BSD, or Apache 2.0 licences, also recorded in `NOTICE`. They are not covered by this package's MIT licence.
+- **Third-party wheels** under `tools/offline/wheelhouse/` (optional, for offline installs): redistributed unmodified under their own licences (see `NOTICE`). Most are MIT, BSD, or Apache 2.0. The numpy wheel also bundles OpenBLAS and libgfortran (GPL-3.0-or-later with the GCC Runtime Library Exception) in `numpy.libs/`; see that wheel's `LICENSE.txt`. They are not covered by this package's MIT licence.
 
 ## What is in this package
 

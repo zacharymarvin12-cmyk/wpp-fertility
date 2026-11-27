@@ -94,16 +94,35 @@ Prior art named in the paper (not shipped): TopDown Econ, “WPP
 Projection Accuracy” (https://topdownecon.com/wpp-accuracy).
 
 6. Offline Python wheels under tools/offline/wheelhouse/ (CPython 3.13,
-   x86_64 Linux). These are unmodified upstream wheels, shipped so the
-   package can be installed with the network off. They are not covered
-   by this package's MIT licence. Hashes are in
-   tools/offline/wheelhouse/SHA256SUMS and must match
-   repro-bundle/requirements.lock. Upstream licences:
+   x86_64 Linux). These are unmodified upstream wheels, redistributed
+   under their own licences, shipped so the package can be installed
+   with the network off. They are not covered by this package's MIT
+   licence. Hashes are in tools/offline/wheelhouse/SHA256SUMS and must
+   match repro-bundle/requirements.lock. The full texts are in each
+   wheel's .dist-info licence files.
+
+   Package licences (from each wheel's METADATA / LICENSE):
 
    - iniconfig 2.3.1, pluggy 1.7.0, pytest 8.3.4, pytz 2026.6: MIT
    - numpy 2.5.5: BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
-   - pandas 2.3.3, python-dateutil 4.0.0: BSD-3-Clause
+     (License-Expression in the wheel METADATA). The same wheel also
+     bundles, in numpy.libs/libscipy_openblas64_*.so (the only file
+     under numpy.libs/):
+       - OpenBLAS (BSD-3-Clause)
+       - LAPACK, bundled inside that OpenBLAS build (BSD-3-Clause-Open-MPI)
+       - GCC runtime library libgfortran, statically linked into that
+         same .so (GPL-3.0-or-later WITH GCC-exception-3.1). See
+         numpy-2.5.5.dist-info/licenses/LICENSE.txt from line 131
+         (the “You should have received a copy of the GNU General
+         Public License and a copy of the GCC Runtime Library
+         Exception” paragraph is at line 152).
+   - pandas 2.3.3, python-dateutil 4.0.0: BSD-3-Clause.
+     pandas ships its own extension modules only; it has no .libs/
+     directory and no bundled third-party shared libraries.
    - packaging 26.4: Apache-2.0 OR BSD-2-Clause
    - tzdata 2026.6: Apache-2.0
+
+   The other seven wheels contain no .libs/ directory and no bundled
+   third-party shared libraries.
 
    Project pages: https://pypi.org/project/<name>/<version>/
