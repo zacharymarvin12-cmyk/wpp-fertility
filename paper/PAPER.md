@@ -6,7 +6,7 @@ Paper and figures: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Co
 
 This note records pre-registered and secondary tests of whether UN *World Population Prospects* (WPP) medium-variant total fertility rate (TFR) forecast errors persist from one vintage to the next, **against WPP 2024 estimates**. It is not a claim that WPP is inaccurate, not a public product, and not a policy recommendation.
 
-**Review status.** Parent signed-error table: internal reproducibility check (accepted), 18 November 2026. Gate zero: official GO; output independently reproduced in an internal reproducibility check (not a full result review). E1: internal reproducibility check (accepted, GO). E2: internal reproducibility check (accepted; `E1_ROBUST_TO_VINTAGE`). E3: internal reproducibility check (accepted; descriptive, no verdict). E4 is an in-sample product table, not a test; it has not been validated on an unseen window (validation planned on a future WPP release; Section 3.6).
+**Review status.** Parent signed-error table: internal reproducibility check (accepted), 18 November 2026. Gate zero: official GO; output reproduced in a separate internal rerun (not a full result review). E1: internal reproducibility check (accepted, GO). E2: internal reproducibility check (accepted; `E1_ROBUST_TO_VINTAGE`). E3: internal reproducibility check (accepted; descriptive, no verdict). E4 is an in-sample product table, not a test; it has not been validated on an unseen window (validation planned on a future WPP release; Section 3.6).
 
 ## Abstract
 
@@ -28,7 +28,7 @@ The laboratory previously built an internal per-country lookup of signed TFR for
 
 Do not substitute this 0.74 signed figure for the E1 |e| partial 0.53 below.
 
-A pre-registered gate-zero test then asked whether past signed TFR forecast error still ranks with future signed error after controlling for years since the last census or included DHS and for the TFR level, against WPP 2024 estimates. The official call is GO; output independently reproduced in an internal reproducibility check (not a full result review). The following wording is taken from the official results file and is not stronger than that file:
+A pre-registered gate-zero test then asked whether past signed TFR forecast error still ranks with future signed error after controlling for years since the last census or included DHS and for the TFR level, against WPP 2024 estimates. The official call is GO; output reproduced in a separate internal rerun (not a full result review). The following wording is taken from the official results file and is not stronger than that file:
 
 > Past signed TFR forecast error still ranks with future error after the registered quality and TFR-level controls (partial ρ 0.70, CI-lo 0.60). The shared-revision co-headline remains positive (0.60, CI-lo 0.46). This is gate zero only, internal paper groundwork, not a claim that WPP is inaccurate, and not a public product. F1 is not independently held out from screen S2 (ρ = 0.95); F2's realized years are new.
 
@@ -62,7 +62,7 @@ The primary DEPTH question (E1) is whether absolute miss size, |e|, persists aft
 
 The parent safe line is quoted in Section 1. Exact official figures, all against WPP 2024 estimates except the labeled own-vintage re-score, are as follows. The primary signed Spearman of e_F1 and e_F2 is 0.7398, 95% CI [0.6496, 0.8122], n = 200, B = 5,000, seed 20261119 (PASS; the pre-set pass line was CI-lo ≥ 0.3). A post-hoc partial Spearman given the 2022→2024 revision term is 0.60 [0.46, 0.72], n = 200, B = 2,000, seed 1. An own-vintage re-score of an earlier screen pair, against each vintage's own later estimates rather than WPP 2024, is 0.2152 [0.0554, 0.3606], n = 194. These three rounded figures are the 0.74, 0.60, and 0.22 in the parent safe line. They are signed-error results and are not the E1 |e| partial.
 
-### 3.2 Gate zero (official GO; output independently reproduced in an internal reproducibility check, not a full result review)
+### 3.2 Gate zero (official GO; output reproduced in a separate internal rerun, not a full result review)
 
 After controlling for years since the last census or included DHS and for the TFR level, the official partial Spearman of past versus future signed TFR forecast error, against WPP 2024 estimates, is 0.7033, country-bootstrap 95% CI [0.6032, 0.7861], n = 196, B = 5,000, seed 20261119. The official call is GO (the KILL line was CI-lo < 0.2). An internal reproducibility check reproduced `official.json` identically on every key except timing (0.7033 [0.6032, 0.7861], n = 196). The raw Spearman is 0.7331 [0.6432, 0.8095], n = 196. The shared-revision co-headline is 0.5991 [0.4559, 0.7162], n = 196. Four countries were dropped for missing recency, as named in Section 2. The RESULTS wording quoted in Section 1 travels with this result.
 

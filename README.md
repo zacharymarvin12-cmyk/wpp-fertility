@@ -111,7 +111,7 @@ The public paper is `paper/PAPER.pdf`. Rebuilding it is not required to check th
 cd paper
 SOURCE_DATE_EPOCH=1795710000 tectonic -X compile PAPER.tex
 # Expected sha256:
-# 346b089ed5e8ab5e8b23fa44c3f8fb8609b87768b35e7737021f7541762b6965
+# 88d0cf4b7dbe4cbb857f044bd8fe0ebcdd427cebe372e94b1e82aab38fbeb254
 # (12 pages; PDF author metadata “Zachary Marvin”).
 ```
 

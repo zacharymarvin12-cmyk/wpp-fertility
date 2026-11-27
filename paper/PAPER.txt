@@ -11,12 +11,12 @@ Prospects (WPP) medium-variant total fertility rate (TFR) forecast errors persis
 one vintage to the next, against WPP 2024 estimates. It is not a claim that WPP is
 inaccurate, not a public product, and not a policy recommendation.
 Review status. Parent signed-error table: internal reproducibility check (accepted),
-18 November 2026. Gate zero: official GO; output independently reproduced
-in an internal reproducibility check (not a full result review). E1: internal re-
-producibility check (accepted, GO). E2: internal reproducibility check (accepted;
-E1_ROBUST_TO_VINTAGE). E3: internal reproducibility check (accepted; descriptive, no
-verdict). E4 is an in-sample product table, not a test; it has not been validated on an
-unseen window (validation planned on a future WPP release; Section 3.6).
+18 November 2026. Gate zero: official GO; output reproduced in a separate internal
+rerun (not a full result review). E1: internal reproducibility check (accepted, GO).
+E2: internal reproducibility check (accepted; E1_ROBUST_TO_VINTAGE). E3: internal
+reproducibility check (accepted; descriptive, no verdict). E4 is an in-sample product
+table, not a test; it has not been validated on an unseen window (validation planned
+on a future WPP release; Section 3.6).
 
 
 Abstract
@@ -64,11 +64,11 @@ errors, measured against WPP 2024 estimates. The parent result, on signed errors
      mates an earlier pair ranked only weakly alike (0.22).
 Do not substitute this 0.74 signed figure for the E1 |e| partial 0.53 below.
 A pre-registered gate-zero test then asked whether past signed TFR forecast error
-still ranks with future signed error after controlling for years since the last census or
-included DHS and for the TFR level, against WPP 2024 estimates. The official call is
-GO; output independently reproduced in an internal reproducibility check (not a full
-result review). The following wording is taken from the official results file and is not
-stronger than that file:
+still ranks with future signed error after controlling for years since the last census
+or included DHS and for the TFR level, against WPP 2024 estimates. The official call
+is GO; output reproduced in a separate internal rerun (not a full result review). The
+following wording is taken from the official results file and is not stronger than that
+file:
      Past signed TFR forecast error still ranks with future error after the regis-
      tered quality and TFR-level controls (partial 𝜌 0.70, CI-lo 0.60). The shared-
      revision co-headline remains positive (0.60, CI-lo 0.46). This is gate zero
@@ -164,8 +164,8 @@ vintage’s own later estimates rather than WPP 2024, is 0.2152 [0.0554, 0.3606]
 194. These three rounded figures are the 0.74, 0.60, and 0.22 in the parent safe line.
 They are signed-error results and are not the E1 |e| partial.
 
-3.2 Gate zero (official GO; output independently reproduced in an in-
-ternal reproducibility check, not a full result review)
+3.2 Gate zero (official GO; output reproduced in a separate internal
+rerun, not a full result review)
 After controlling for years since the last census or included DHS and for the TFR
 level, the official partial Spearman of past versus future signed TFR forecast error,
 against WPP 2024 estimates, is 0.7033, country-bootstrap 95% CI [0.6032, 0.7861],
