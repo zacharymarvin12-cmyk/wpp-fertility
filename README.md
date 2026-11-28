@@ -120,7 +120,7 @@ SOURCE_DATE_EPOCH=1795710000 tectonic -X compile PAPER.tex
 
 The snapshot PDF inside `repro-bundle/` is a different, earlier file (10 pages). `run_all.sh` can rebuild it when `--no-pdf` is omitted, if tectonic is on PATH; that step is optional and also needs a support-bundle cache or network on first use, plus the same DejaVu fonts.
 
-**Note on `reproduced: true`:** the PDF step never fails the run. If tectonic or the fonts are missing, `run_all.sh` prints a skip message and still exits 0, and `SUMMARY.json` does not record whether the PDF was rebuilt or skipped. So `"reproduced": true` covers the numbers, tests and MANIFEST check only. Check the run log for the `== PDF rebuild` line to see whether the PDF was rebuilt (and compare its sha) or skipped.
+**Note on `reproduced: true`:** the PDF step never fails the run. If tectonic or the fonts are missing, `run_all.sh` prints a skip message and still exits 0, and `SUMMARY.json` does not record whether the PDF was rebuilt or skipped. So `"reproduced": true` covers the numbers, tests and MANIFEST check only. The `== PDF rebuild` header prints either way, so read the line under it: `PDF rebuild SKIPPED: ...` means no PDF was built, and `rebuilt ... sha256 ...: BYTE-IDENTICAL to the shipped PAPER.pdf` (or `differs in bytes ...`) means it was.
 
 ## Citation
 
