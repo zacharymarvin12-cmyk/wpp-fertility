@@ -81,7 +81,8 @@ cd "$WORKDIR/wpp_tfr"
 python3 -m venv .venv
 .venv/bin/pip install --no-index --find-links "$ROOT/tools/offline/wheelhouse" \
   --require-hashes -r requirements.lock
-# Alternative, if you have network and are not using the shipped wheels:
+# Alternative: the plain pip line below NEEDS NETWORK (it downloads from PyPI).
+# Only the --no-index --find-links form above is offline.
 #   .venv/bin/pip install --require-hashes -r requirements.lock
 ./run_all.sh --out-dir ./out_rerun --no-pdf
 # exit 0 and out_rerun/SUMMARY.json "reproduced": true  <=> headline numbers match
@@ -107,6 +108,8 @@ python3 addendum_e5/number_check.py
 
 The public paper is `paper/PAPER.pdf`. Rebuilding it is not required to check the numbers. The recipe is tectonic 0.17.0 on `paper/PAPER.tex`. pandoc is **not** needed for this rebuild (it is not typically on PATH). A first tectonic use may need the network to fetch a TeX support bundle, unless a cache is already present.
 
+The PDF also needs the system **DejaVu fonts** (Debian/Ubuntu package `fonts-dejavu-core`; the sha below was reproduced with version 2.37-8). `PAPER.tex` sets DejaVu Serif, Sans and Sans Mono via `fontspec`. Without them tectonic fails with “No pages of output”, and a different font version may give a different PDF sha.
+
 ```bash
 cd paper
 SOURCE_DATE_EPOCH=1795710000 tectonic -X compile PAPER.tex
@@ -115,7 +118,9 @@ SOURCE_DATE_EPOCH=1795710000 tectonic -X compile PAPER.tex
 # (12 pages; PDF author metadata “Zachary Marvin”).
 ```
 
-The snapshot PDF inside `repro-bundle/` is a different, earlier file (10 pages). `run_all.sh` can rebuild it when `--no-pdf` is omitted, if tectonic is on PATH; that step is optional and also needs a support-bundle cache or network on first use.
+The snapshot PDF inside `repro-bundle/` is a different, earlier file (10 pages). `run_all.sh` can rebuild it when `--no-pdf` is omitted, if tectonic is on PATH; that step is optional and also needs a support-bundle cache or network on first use, plus the same DejaVu fonts.
+
+**Note on `reproduced: true`:** the PDF step never fails the run. If tectonic or the fonts are missing, `run_all.sh` prints a skip message and still exits 0, and `SUMMARY.json` does not record whether the PDF was rebuilt or skipped. So `"reproduced": true` covers the numbers, tests and MANIFEST check only. Check the run log for the `== PDF rebuild` line to see whether the PDF was rebuilt (and compare its sha) or skipped.
 
 ## Citation
 
