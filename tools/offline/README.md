@@ -30,3 +30,12 @@ The wheels are redistributed unmodified under their own licences (see
 bundles OpenBLAS and libgfortran (GPL-3.0-or-later with the GCC Runtime
 Library Exception) in `numpy.libs/`. They are not covered by this
 package's MIT licence.
+
+## Offline PDF rebuild (tectonic cache)
+
+`build_pdf_offline.sh` rebuilds the public `paper/PAPER.pdf` with the
+network off (`tectonic -X compile --only-cached`), from a hashed
+tectonic cache archive that is kept outside this repository (TeX Live
+files under several licences, mostly LPPL; not inventoried here).
+`TECTONIC_CACHE_FILES.sha256` lists its 117 files. See the top-level
+README, “Public PDF (optional)”, for the command and the expected sha.

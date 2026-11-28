@@ -106,7 +106,7 @@ python3 addendum_e5/number_check.py
 
 ### Public PDF (optional)
 
-The public paper is `paper/PAPER.pdf`. Rebuilding it is not required to check the numbers. The recipe is tectonic 0.17.0 on `paper/PAPER.tex`. pandoc is **not** needed for this rebuild (it is not typically on PATH). A first tectonic use may need the network to fetch a TeX support bundle, unless a cache is already present.
+The public paper is `paper/PAPER.pdf`. Rebuilding it is not required to check the numbers. The recipe is tectonic 0.17.0 on `paper/PAPER.tex`. pandoc is **not** needed for this rebuild (it is not typically on PATH). A first tectonic use may need the network to fetch a TeX support bundle, unless a cache is already present (see “Offline rebuild” below).
 
 The PDF also needs the system **DejaVu fonts** (Debian/Ubuntu package `fonts-dejavu-core`; the sha below was reproduced with version 2.37-8). `PAPER.tex` sets DejaVu Serif, Sans and Sans Mono via `fontspec`. Without them tectonic fails with “No pages of output”, and a different font version may give a different PDF sha.
 
@@ -117,6 +117,17 @@ SOURCE_DATE_EPOCH=1795710000 tectonic -X compile PAPER.tex
 # 88d0cf4b7dbe4cbb857f044bd8fe0ebcdd427cebe372e94b1e82aab38fbeb254
 # (12 pages; PDF author metadata “Zachary Marvin”).
 ```
+
+**Offline rebuild (no first-use download).** `tools/offline/build_pdf_offline.sh` rebuilds `paper/PAPER.pdf` with `tectonic -X compile --only-cached`, so tectonic never contacts the network. It needs a pre-filled tectonic cache. The maintainers keep a hashed archive, `wpp-tfr-public_tectonic_cache_20261128.tar.gz` (sha256 `f37b07e39546c791dad143e376d715ab360797e1b17fd753959fadfa2f668b44`, 8.7 MB, 117 files from the tectonic TeX Live bundle v33, plus the compiled LaTeX format file), **outside this repository**: it redistributes TeX Live files under several licences (mostly LPPL) that this package does not inventory, so it is not committed here. `tools/offline/TECTONIC_CACHE_FILES.sha256` lists the sha256 of every file in the archive. To use it, or a cache you filled yourself with one online compile (`TECTONIC_CACHE_DIR=/path/to/cache tectonic -X compile paper/PAPER.tex`):
+
+```bash
+# From the package root. Writes only under the scratch directory it prints.
+tools/offline/build_pdf_offline.sh /path/to/wpp-tfr-public_tectonic_cache_20261128.tar.gz
+# Expected last line: PDF rebuild: BYTE-IDENTICAL, sha256 88d0cf4b...fbeb254
+# (SOURCE_DATE_EPOCH=1795710000; needs tectonic 0.17.0 and the DejaVu fonts above.)
+```
+
+With an archive the script first checks its sha256 (exit 2 on mismatch). With a directory it skips that check, and the PDF sha is the only proof. Exit 5 means the PDF differs in bytes (for example, other font versions).
 
 The snapshot PDF inside `repro-bundle/` is a different, earlier file (10 pages). `run_all.sh` can rebuild it when `--no-pdf` is omitted, if tectonic is on PATH; that step is optional and also needs a support-bundle cache or network on first use, plus the same DejaVu fonts.
 
