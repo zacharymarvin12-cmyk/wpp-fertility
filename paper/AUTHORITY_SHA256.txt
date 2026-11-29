@@ -9,6 +9,7 @@
 #   sha256  7b2fa06c8316fdb3d014d8c0bbf73452faa5a75ccc109b7f04f61bf32165c309
 # Frozen reproduction snapshot MANIFEST.sha256 (337 entries; never edited):
 #   sha256  3a0bddc3cd5158e11f775cf688134c9cfd6b397049c4c76b6843ed553d901907
+# The shipped repro-bundle MANIFEST copy is now dbf8dc0f4968a22bf408c3ee5f89cfc3f7a3bafd52035ed9997e9c53e5a0a418 (29 Nov erratum, see ERRATA.md); the lab frozen bundle is unchanged.
 #
 # The public paper/PAPER.md, PAPER.tex and PAPER.pdf in this package differ from
 # those accepted files by licence banners, path redaction, replacement of

@@ -81,3 +81,29 @@ def test_errata_fail_rounding():
     assert rc == 1
     assert "MISMATCH" in rows[0]["status"]
     assert "one-stage rounding of regenerated value" in rows[0]["status"]
+
+
+def test_errata_copies_identical():
+    """Repo-root ERRATA.md and the bundle copy must stay byte-identical."""
+    root = ROOT / "ERRATA.md"
+    bundle = ROOT / "repro-bundle" / "ERRATA.md"
+    assert root.is_file() and bundle.is_file()
+    assert root.read_bytes() == bundle.read_bytes()
+
+
+def test_find_errata_md_prefers_bundle(tmp_path):
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    (bundle / "ERRATA.md").write_text("bundle copy\n", encoding="utf-8")
+    # A repo-root fallback would sit next to the bundle; even if present, the bundle wins.
+    (tmp_path / "ERRATA.md").write_text("root copy\n", encoding="utf-8")
+    got = Path(pc.find_errata_md(str(bundle)))
+    assert got == (bundle / "ERRATA.md").resolve()
+
+
+def test_find_errata_md_falls_back_to_repo_root(tmp_path):
+    bundle = tmp_path / "bundle"
+    bundle.mkdir()
+    (tmp_path / "ERRATA.md").write_text("root copy\n", encoding="utf-8")
+    got = Path(pc.find_errata_md(str(bundle)))
+    assert got == (tmp_path / "ERRATA.md").resolve()

@@ -59,4 +59,22 @@ and `.../outputs/persistence_pairs.csv:99` contain the distinct value
 `0.63944` (Lebanon S2 signed/absolute error), not the 3-decimal print of
 `0.6384562882856823`.
 
+## Superseded hashes
+
+The frozen docs listed under **Cited in** still record the pre-erratum sha256 values. Those files were **not** edited (dated freeze, packaging, or review records). The living copies on disk have the new hashes below (full sha256, verified 29 November 2026). The public paper (`paper/PAPER.pdf`, sha256 `fe2da3d76b979660ca1cc00fced681b7016a559f07fda55cbef21d73df473c33`) is a separate, 12-page file and is not one of these snapshot hashes.
+
+The new file sha of the shipped `repro-bundle/MANIFEST.sha256` is recorded in `paper/AUTHORITY_SHA256.txt` and the top-level README, not in the New sha256 column below, because this ERRATA file is itself listed in `MANIFEST.sha256`.
+
+| File | Old sha256 | New sha256 | Cited in |
+|---|---|---|---|
+| `repro-bundle/PAPER.md` | `db3d46bcf1878b9a507f6995a9ea417732742579aab04f64dd4750b6a247339c` | `f8f31146ba60ec1f390927dc67dbb5110eec4608951e36e3a86341b67594130e` | `repro-bundle/MANIFEST.md:10`, `:22`; `repro-bundle/FROZEN.md:7`; `repro-bundle/LAB_PAPER_SNAPSHOT.md:10` |
+| `repro-bundle/lab/products/wpp-tfr-error-table/paper/PAPER.md` | `db3d46bcf1878b9a507f6995a9ea417732742579aab04f64dd4750b6a247339c` | `f8f31146ba60ec1f390927dc67dbb5110eec4608951e36e3a86341b67594130e` | Byte-identical to the bundle-root copy; same citations |
+| `repro-bundle/PAPER.pdf` | `ddddb2f05bf226ddaf2f35590d2b363d3e4fed8dce6e737a1098d836529698ea` | `e4f78e74b9a7fa2ca1cfa288bdfee098d44d76659c0e7612262ca8bfabe662a9` | `repro-bundle/MANIFEST.md:10`, `:24`; `repro-bundle/FROZEN.md:9`; `repro-bundle/README.md:50`; `repro-bundle/REPRO.md:60`, `:84`; `repro-bundle/LAB_PAPER_SNAPSHOT.md:10`; `repro-bundle/COLDSTART_ANALYST.md:27`; `repro-bundle/CRITIC_BUNDLE_REVIEW.md:20`; `repro-bundle/independent_check/RESULTS.md:14` |
+| `repro-bundle/lab/products/wpp-tfr-error-table/paper/PAPER.pdf` | `ddddb2f05bf226ddaf2f35590d2b363d3e4fed8dce6e737a1098d836529698ea` | `e4f78e74b9a7fa2ca1cfa288bdfee098d44d76659c0e7612262ca8bfabe662a9` | Byte-identical to the bundle-root copy; same citations |
+| `repro-bundle/PAPER.tex` | `c829acb7e4e55e045b9c38911d37f2127268c8f530f0ddf0204a330025ca8a8c` | `4e4bbf1f7684f0e2a7c582ba4c9fda846b2233854ab2c483fbbf9cfb5e1fe817` | `repro-bundle/FROZEN.md:8`; `repro-bundle/MANIFEST.md:23`; `repro-bundle/LAB_PAPER_SNAPSHOT.md:10` |
+| `repro-bundle/lab/products/wpp-tfr-error-table/paper/PAPER.tex` | `c829acb7e4e55e045b9c38911d37f2127268c8f530f0ddf0204a330025ca8a8c` | `4e4bbf1f7684f0e2a7c582ba4c9fda846b2233854ab2c483fbbf9cfb5e1fe817` | Byte-identical to the bundle-root copy; same citations |
+| `repro-bundle/PAPER.txt` | `9ccebfbe6aa78cf167cdd9dc8be158a18ac925fbb4aca0a9692e4dbda8581763` | `828d4fcc66662be2c26efffb0207ece6c0a8335cd1682394ca683a95d8ca9a1f` | `repro-bundle/MANIFEST.md:25` (listed, without a sha, at `MANIFEST.md:10`) |
+| `repro-bundle/lab/products/wpp-tfr-error-table/paper/PAPER.txt` | `9ccebfbe6aa78cf167cdd9dc8be158a18ac925fbb4aca0a9692e4dbda8581763` | `828d4fcc66662be2c26efffb0207ece6c0a8335cd1682394ca683a95d8ca9a1f` | Byte-identical to the bundle-root copy; same citations |
+| `repro-bundle/MANIFEST.sha256` | `3a0bddc3cd5158e11f775cf688134c9cfd6b397049c4c76b6843ed553d901907` | living shipped copy — file sha recorded in `paper/AUTHORITY_SHA256.txt` and the top-level README (not embedded here, because this ERRATA file is listed in `MANIFEST.sha256`) | `repro-bundle/FROZEN.md:10`; `paper/AUTHORITY_SHA256.txt:11`; `repro-bundle/CRITIC_BUNDLE_REVIEW.md:12` |
+
 Date of this erratum: 29 November 2026 (America/New_York).

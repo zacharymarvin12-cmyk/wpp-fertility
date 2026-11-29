@@ -19,9 +19,10 @@ It is not a claim that WPP is inaccurate, not a forecasting product, and not a p
 | Path | Role |
 |---|---|
 | `paper/PAPER.pdf`, `paper/PAPER.md`, `paper/PAPER.tex` | Public paper (licence-cleaned rebuild of the accepted living paper). |
+| `ERRATA.md` | 29 Nov 2026 typo erratum (E1 CI-hi print 0.638, not 0.639), list of unedited frozen records, and superseded hashes still cited in those frozen docs. A byte-identical copy also lives at `repro-bundle/ERRATA.md`. |
 | `addendum_e5/` | E5 TFR-level baseline addendum, extract-only number check, and this package's checksums. |
 | `depth_e5_level_baseline/` | E5 code, tests, pre-registration, and official result JSON (authority for Section 6). |
-| `repro-bundle/` | Hash-locked snapshot that reproduces the parent table and gate zero / E1–E4. 337 entries in `MANIFEST.sha256` (file sha `d782724a…` after the 29 Nov 2026 0.638 typo fix and paper_check errata path). The lab frozen bundle (`3a0bddc3…`) is unchanged and is no longer byte-identical to this copy. See “Hash-locked historical text” below. Use `paper/PAPER.pdf`, not `repro-bundle/PAPER.pdf`, as the public paper (the snapshot paper predates the E5 addendum). |
+| `repro-bundle/` | Hash-locked snapshot that reproduces the parent table and gate zero / E1–E4. 338 entries in `MANIFEST.sha256` (file sha `dbf8dc0f…` after the 29 Nov 2026 typo fix, paper_check errata path, and bundle copy of ERRATA.md). The lab frozen bundle (`3a0bddc3…`) is unchanged and is no longer byte-identical to this copy. See “Hash-locked historical text” below. Use `paper/PAPER.pdf`, not `repro-bundle/PAPER.pdf`, as the public paper (the snapshot paper predates the E5 addendum). |
 | `tools/offline/wheelhouse/` | Hash-pinned CPython 3.13 / x86_64 Linux wheels for an offline `pip` install. See `tools/offline/README.md`. |
 | `NOTICE` | Third-party data and wheel attributions and terms. |
 
@@ -60,10 +61,19 @@ These travel with every result; the full list is Section 4 of the paper.
 
 ## Hash-locked historical text
 
-The following files are left byte-identical so that hash verification and official reruns still pass. They are **not** the public paper, and this package's `LICENSE` / `LICENSE-paper` supersede any historical licence banners they contain. They still include internal role names, review markers, and `/workspace` path literals:
+Most of `repro-bundle/` is left byte-identical so that hash verification and official reruns of the frozen stages still pass. Those files are **not** the public paper, and this package's `LICENSE` / `LICENSE-paper` supersede any historical licence banners they contain. They still include internal role names, review markers, and `/workspace` path literals (including review-note filenames such as `CRITIC_*.md` and `COLDSTART_ANALYST.md`, and frozen source that hard-codes `/workspace/lab`, rewritten in memory at run time by `tools/pathshim`).
 
-- `repro-bundle/` as a whole (including `PAPER.md` / `PAPER.pdf`, review-note filenames such as `CRITIC_*.md` and `COLDSTART_ANALYST.md`, and frozen source that hard-codes `/workspace/lab`, rewritten in memory at run time by `tools/pathshim`).
-- `repro-bundle/lab/products/wpp-tfr-error-table/depth_e2_vintages/outputs/official_run.log` and `depth_e3_regions/outputs/official_run.log` each have a `CMD=` line that begins `cd /workspace/lab/products/wpp-tfr-error-table/...`. Those two logs are part of `MANIFEST.sha256` (337 files).
+The following files in this package's `repro-bundle/` copy were edited on 29 November 2026 (America/New_York) for the E1 CI-hi typo fix (print 0.638, not 0.639) and the paper_check errata path. They are no longer byte-identical to the lab frozen bundle. See `ERRATA.md` for the typo, the frozen records that were not edited, and the superseded hashes still cited in those frozen docs.
+
+- `PAPER.md`, `PAPER.tex`, `PAPER.txt`, and `PAPER.pdf` at the bundle root, and the same four files under `lab/products/wpp-tfr-error-table/paper/`
+- `lab/products/wpp-tfr-error-table/src/tfr_lookup/tiers.py`
+- `repro/paper_check.py`
+- `MANIFEST.sha256` (regenerated in place for those edits, then again to list `ERRATA.md`)
+- `ERRATA.md` (a copy of the repo-root errata, so a standalone `cp -a repro-bundle` tree still has it)
+
+These hash-locked files were also left unedited in this package:
+
+- `repro-bundle/lab/products/wpp-tfr-error-table/depth_e2_vintages/outputs/official_run.log` and `depth_e3_regions/outputs/official_run.log` each have a `CMD=` line that begins `cd /workspace/lab/products/wpp-tfr-error-table/...`. Those two logs are part of `MANIFEST.sha256`.
 - `depth_e5_level_baseline/PREREG.md`, `AMENDMENTS.md`, and `CRITIC_CLEARED_E5` (outside the snapshot; required for the official E5 unlock). Their contents are not edited in this package.
 
 ## How to reproduce
@@ -88,7 +98,7 @@ python3 -m venv .venv
 # exit 0 and out_rerun/SUMMARY.json "reproduced": true  <=> headline numbers match
 # Expected: 136 tests passed; 0 paper-number mismatches;
 # frozen JSON leaves identical except timing fields.
-# run_all.sh also checks MANIFEST.sha256 (337 files) before and after; it must stay unchanged.
+# run_all.sh also checks MANIFEST.sha256 (338 files) before and after; it must stay unchanged.
 
 # 2. E5 addendum (same venv; uses the snapshot's depth_e1 code via a path shim; no network).
 # Back at the package root. scripts/run_e5.sh deletes its out-dir first.

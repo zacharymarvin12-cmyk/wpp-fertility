@@ -5,17 +5,30 @@ then on-disk JSONs). For every row whose source names a JSON this run regenerate
 the paper token is re-derived from the REGENERATED value: displayed decimals = half-up rounding (two-stage half-up is
 accepted only where NUMBER_CHECK.md logs it, conflict 6); integers / strings must be equal. Rows citing markdown, briefs,
 dates, structure or hashes of files are LOGGED (carried from NUMBER_CHECK.md, not re-derived here). Every row's token must
-also occur in the canonical root PAPER.md, except tokens in ERRATA (explicit map, cited from repo-root ERRATA.md): those
+also occur in the canonical root PAPER.md, except tokens in ERRATA (explicit map, cited from bundle-local ERRATA.md, with the repo-root copy as fallback): those
 pass as ERRATUM only if the old token is absent from PAPER.md, the successor is present, and the successor equals the
 regenerated value rounded once (one-stage half-up) to the successor's decimals; otherwise the row still fails. Writes
 OUTDIR/PAPER_CHECK.md + paper_check.json; exit 1 on any MISMATCH."""
 import json, os, re, sys
 from decimal import Decimal, ROUND_HALF_UP
 
-# Frozen NUMBER_CHECK.md tokens superseded in PAPER.md. Cited from repo-root ERRATA.md
+# Frozen NUMBER_CHECK.md tokens superseded in PAPER.md. Cited from bundle-local
+# ERRATA.md (so a standalone cp -a repro-bundle copy still has it); the repo-root
+# ERRATA.md is used only if the bundle copy is absent. Both copies must be identical.
 # (E1 80%-width CI-hi: official.json partial_abs_given_logwidth80_hi = 0.6384562882856823
 # prints 0.638 at 3 d.p. one-stage half-up; 0.639 was two-stage rounding).
 ERRATA = {'0.639': '0.638'}
+
+def find_errata_md(bundle):
+    """Prefer bundle-local ERRATA.md; fall back to the repo-root copy one directory up."""
+    candidates = [
+        os.path.join(bundle, 'ERRATA.md'),
+        os.path.join(os.path.dirname(os.path.abspath(bundle)), 'ERRATA.md'),
+    ]
+    for path in candidates:
+        if os.path.isfile(path):
+            return os.path.abspath(path)
+    return None
 
 
 def get(obj, path):
@@ -99,6 +112,7 @@ def apply_errata(tok, paper, val, where, J, keys):
 def paper_check(B, O):
     paper = open(os.path.join(B, 'PAPER.md'), encoding='utf-8').read()
     nc = open(os.path.join(B, 'NUMBER_CHECK.md'), encoding='utf-8').read().split('\n')
+    _errata_md = find_errata_md(B)
     REG = {'depth_gate0/outputs/official.json': 'depth_gate0/official.json', 'depth_e1/outputs/official.json': 'depth_e1/official.json',
            'depth_e1/outputs/se_boot.json': 'depth_e1/se_boot.json', 'depth_e2_vintages/outputs/official.json': 'depth_e2_vintages/official.json',
            'depth_e2_vintages/outputs/se_boot.json': 'depth_e2_vintages/se_boot.json', 'depth_e3_regions/outputs/official.json': 'depth_e3_regions/official.json',
