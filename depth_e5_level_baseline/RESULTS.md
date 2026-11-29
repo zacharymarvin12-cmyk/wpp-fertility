@@ -13,7 +13,7 @@
 **Wording (registered ladder):** "Past miss size still predicted future miss size after accounting for both the UN's own uncertainty width and the TFR level known at forecast time (partial rho 0.53 [0.41, 0.64]; post-hoc addendum, seen window)."
 
 **Reading:**
-- Adding level barely moves E1's frozen 0.531 [0.408, 0.639]. TFR level alone hardly ranks future miss size (0.04).
+- Adding level barely moves E1's frozen 0.531 [0.408, 0.638]. TFR level alone hardly ranks future miss size (0.04).
 - So the "high-fertility countries just miss more" explanation is not supported on this window.
 - Relative miss gives the same result.
 

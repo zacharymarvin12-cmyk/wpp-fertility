@@ -11,7 +11,7 @@ from tfr_lookup.paths import TRUST_TIERS_CSV
 IN_SAMPLE_LINE = (
     "Relative past-miss tier is in-sample: E1 already associated past |e_F1| with "
     "future |e_F2| against WPP 2024 estimates (raw Spearman 0.517; partial 0.531 "
-    "[0.408, 0.639], n=200). The S1→S2 tier analogue Spearman was 0.361 "
+    "[0.408, 0.638], n=200). The S1→S2 tier analogue Spearman was 0.361 "
     "[0.233, 0.480], n=195. Both are already-seen windows, not a new validation."
 )
 TIER_BAN = (

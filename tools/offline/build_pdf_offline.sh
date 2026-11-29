@@ -11,7 +11,7 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 CACHE=${1:?usage: build_pdf_offline.sh CACHE [WORKDIR]}
 W=${2:-$(mktemp -d)}
 ARCHIVE_SHA256=f37b07e39546c791dad143e376d715ab360797e1b17fd753959fadfa2f668b44
-PDF_SHA256=88d0cf4b7dbe4cbb857f044bd8fe0ebcdd427cebe372e94b1e82aab38fbeb254
+PDF_SHA256=fe2da3d76b979660ca1cc00fced681b7016a559f07fda55cbef21d73df473c33
 EPOCH=1795710000
 command -v tectonic >/dev/null || { echo "tectonic is not on PATH"; exit 3; }
 mkdir -p "$W/cache" "$W/paper"

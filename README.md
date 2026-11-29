@@ -21,7 +21,7 @@ It is not a claim that WPP is inaccurate, not a forecasting product, and not a p
 | `paper/PAPER.pdf`, `paper/PAPER.md`, `paper/PAPER.tex` | Public paper (licence-cleaned rebuild of the accepted living paper). |
 | `addendum_e5/` | E5 TFR-level baseline addendum, extract-only number check, and this package's checksums. |
 | `depth_e5_level_baseline/` | E5 code, tests, pre-registration, and official result JSON (authority for Section 6). |
-| `repro-bundle/` | Hash-locked snapshot that reproduces the parent table and gate zero / E1–E4. **Byte-identical** to the frozen research bundle (`MANIFEST.sha256` file sha `3a0bddc3…`, 337 entries). See “Hash-locked historical text” below. Use `paper/PAPER.pdf`, not `repro-bundle/PAPER.pdf`, as the public paper (the snapshot paper predates the E5 addendum). |
+| `repro-bundle/` | Hash-locked snapshot that reproduces the parent table and gate zero / E1–E4. 337 entries in `MANIFEST.sha256` (file sha `31951b4d…` after the 29 Nov 2026 0.638 typo fix). The lab frozen bundle (`3a0bddc3…`) is unchanged and is no longer byte-identical to this copy. See “Hash-locked historical text” below. Use `paper/PAPER.pdf`, not `repro-bundle/PAPER.pdf`, as the public paper (the snapshot paper predates the E5 addendum). |
 | `tools/offline/wheelhouse/` | Hash-pinned CPython 3.13 / x86_64 Linux wheels for an offline `pip` install. See `tools/offline/README.md`. |
 | `NOTICE` | Third-party data and wheel attributions and terms. |
 
@@ -114,7 +114,7 @@ The PDF also needs the system **DejaVu fonts** (Debian/Ubuntu package `fonts-dej
 cd paper
 SOURCE_DATE_EPOCH=1795710000 tectonic -X compile PAPER.tex
 # Expected sha256:
-# 88d0cf4b7dbe4cbb857f044bd8fe0ebcdd427cebe372e94b1e82aab38fbeb254
+# fe2da3d76b979660ca1cc00fced681b7016a559f07fda55cbef21d73df473c33
 # (12 pages; PDF author metadata “Zachary Marvin”).
 ```
 
@@ -123,7 +123,7 @@ SOURCE_DATE_EPOCH=1795710000 tectonic -X compile PAPER.tex
 ```bash
 # From the package root. Writes only under the scratch directory it prints.
 tools/offline/build_pdf_offline.sh /path/to/wpp-tfr-public_tectonic_cache_20261128.tar.gz
-# Expected last line: PDF rebuild: BYTE-IDENTICAL, sha256 88d0cf4b...fbeb254
+# Expected last line: PDF rebuild: BYTE-IDENTICAL, sha256 fe2da3d7...df473c33
 # (SOURCE_DATE_EPOCH=1795710000; needs tectonic 0.17.0 and the DejaVu fonts above.)
 ```
 

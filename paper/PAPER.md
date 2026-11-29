@@ -128,7 +128,7 @@ This is a **secondary analysis of a seen window**, labelled in-sample. A tercile
 
 The product table has n = 200 countries and cuts q1 = 0.1150, q2 = 0.2434 (67 / 66 / 67 countries in tiers 1, 2, and 3). Tier 1 is a smaller past miss. Tiers are relative past-miss ranks against WPP 2024 estimates, labelled in-sample. This is not a claim that a forecast is accurate, that a country is to be trusted absolutely, or that WPP is inaccurate.
 
-In-sample citations only, both already seen and not independent of E1 or the parent screen: E1 raw Spearman 0.517 and width-controlled partial 0.531 [0.408, 0.639], n = 200, against WPP 2024 estimates; and the seen S1→S2 tier-versus-|e_S2| Spearman 0.361 [0.233, 0.480], n = 195 (means 0.155 < 0.214 < 0.392 on that analogue). E4's 0.361 is a screen-pair analogue, also already seen.
+In-sample citations only, both already seen and not independent of E1 or the parent screen: E1 raw Spearman 0.517 and width-controlled partial 0.531 [0.408, 0.638], n = 200, against WPP 2024 estimates; and the seen S1→S2 tier-versus-|e_S2| Spearman 0.361 [0.233, 0.480], n = 195 (means 0.155 < 0.214 < 0.392 on that analogue). E4's 0.361 is a screen-pair analogue, also already seen.
 
 A validation plan on a future WPP release after 2024 (unhashed, not run; intended KILL line CI-lo < 0.1) is on file and is not a result.
 
@@ -138,7 +138,7 @@ The following caveats travel with every result in this note.
 
 1. **Shared WPP 2024 revision.** Every official error subtracts a realized value from the same WPP 2024 estimates release. Persistence is of forecast-versus-WPP-2024-estimate gaps, not gaps against independent vital statistics. The revision-controlled partials stay positive (gate zero 0.60 [0.46, 0.72], n = 196; E1 0.51 [0.38, 0.62], n = 200) but that does not make the realized source independent. Always write **against WPP 2024 estimates**.
 
-2. **Secondary analyses of a seen window.** E1 already scored WPP 2019 → 2021–23 against WPP 2024 estimates in aggregate (raw 0.517; partial 0.531 [0.408, 0.639], n = 200). E2, E3, and the E4 in-sample labels are secondary analyses of a seen window — the same 2021–23 window as E1 (seen in aggregate). They are not tests of a new unseen window. E2 is robustness, not an independent replication (the 0.69 is reported next to the 4/4). E4's 0.361 is a screen-pair analogue, also already seen.
+2. **Secondary analyses of a seen window.** E1 already scored WPP 2019 → 2021–23 against WPP 2024 estimates in aggregate (raw 0.517; partial 0.531 [0.408, 0.638], n = 200). E2, E3, and the E4 in-sample labels are secondary analyses of a seen window — the same 2021–23 window as E1 (seen in aggregate). They are not tests of a new unseen window. E2 is robustness, not an independent replication (the 0.69 is reported next to the 4/4). E4's 0.361 is a screen-pair analogue, also already seen.
 
 3. **Blindness-incident disclosure (verbatim from `REVIEW_E1_PLAN.md` / `RESULTS_E1.md`):** During v2 test development an in-memory F2 computation ran once before the final hash; no values were displayed, saved or used, and no registered choice changed afterward.
 

@@ -31,14 +31,14 @@
 | order: registered wording then reviewer gloss | packaging review | `lead with registered GO wording` | order | registered first | MATCH |
 | official.json sha256 in addendum | `official.json` | `sha256(file)` | a2f1d611e79f3ad28a3b7b6ccbc8b4d59485bbf8259a5ac9d05ce850def4a4a8 | a2f1d611e79f3ad28a3b7b6ccbc8b4d59485bbf8259a5ac9d05ce850def4a4a8 | MATCH |
 | PREREG prefix a77a82da | `depth_e5_level_baseline/PREREG.md` | `sha256 prefix` | a77a82da | a77a82da… | MATCH |
-| E1 0.531 [0.408, 0.639] not restated in the addendum | `map A freeze rule` | `do not restate E1 numbers from E5` | absent | absent | MATCH |
+| E1 0.531 [0.408, 0.638] not restated in the addendum | `map A freeze rule` | `do not restate E1 numbers from E5` | absent | absent | MATCH |
 | secondaries (c)(d) stay in the E5 folder, not in the paper section | `map A` | `secondaries folder-only` | absent | absent | MATCH |
 | pointer to E5 folder | `map A` | `pointer` | depth_e5_level_baseline/ | present | MATCH |
 | two limits (same window; not a replication) | `map A / ADDENDUM.md` | `limits` | present | present | MATCH |
 
 **Logged, not a mismatch**
 
-- The string 0.517 already appears in §4 Limitations as E1's raw Spearman ("raw 0.517; partial 0.531 [0.408, 0.639]"). E5 `delta.rho_past` 0.517057… also rounds half-up to 0.517. The addendum table sources 0.517 from E5 official.json, not from a restatement of E1's registered partial.
+- The string 0.517 already appears in §4 Limitations as E1's raw Spearman ("raw 0.517; partial 0.531 [0.408, 0.638]"). E5 `delta.rho_past` 0.517057… also rounds half-up to 0.517. The addendum table sources 0.517 from E5 official.json, not from a restatement of E1's registered partial.
 - Secondaries (c) ρ(log width, L19) = 0.893 and (d) relative-error partial 0.532 [0.403, 0.644] remain only in `depth_e5_level_baseline/` / `addendum_e5/`, as the map requires.
 - The frozen bundle `PAPER.md` and `NUMBER_CHECK.md` were not edited.
 
