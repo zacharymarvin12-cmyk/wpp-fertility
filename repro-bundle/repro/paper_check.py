@@ -5,21 +5,19 @@ then on-disk JSONs). For every row whose source names a JSON this run regenerate
 the paper token is re-derived from the REGENERATED value: displayed decimals = half-up rounding (two-stage half-up is
 accepted only where NUMBER_CHECK.md logs it, conflict 6); integers / strings must be equal. Rows citing markdown, briefs,
 dates, structure or hashes of files are LOGGED (carried from NUMBER_CHECK.md, not re-derived here). Every row's token must
-also occur in the canonical root PAPER.md. Writes OUTDIR/PAPER_CHECK.md + paper_check.json; exit 1 on any MISMATCH."""
+also occur in the canonical root PAPER.md, except tokens in ERRATA (explicit map, cited from repo-root ERRATA.md): those
+pass as ERRATUM only if the old token is absent from PAPER.md, the successor is present, and the successor equals the
+regenerated value rounded once (one-stage half-up) to the successor's decimals; otherwise the row still fails. Writes
+OUTDIR/PAPER_CHECK.md + paper_check.json; exit 1 on any MISMATCH."""
 import json, os, re, sys
 from decimal import Decimal, ROUND_HALF_UP
-B, O = sys.argv[1], sys.argv[2]
-paper = open(os.path.join(B, 'PAPER.md'), encoding='utf-8').read()
-nc = open(os.path.join(B, 'NUMBER_CHECK.md'), encoding='utf-8').read().split('\n')
-REG = {'depth_gate0/outputs/official.json': 'depth_gate0/official.json', 'depth_e1/outputs/official.json': 'depth_e1/official.json',
-       'depth_e1/outputs/se_boot.json': 'depth_e1/se_boot.json', 'depth_e2_vintages/outputs/official.json': 'depth_e2_vintages/official.json',
-       'depth_e2_vintages/outputs/se_boot.json': 'depth_e2_vintages/se_boot.json', 'depth_e3_regions/outputs/official.json': 'depth_e3_regions/official.json',
-       'depth_e4_trust_table/outputs/trust_table_meta.json': 'depth_e4_trust_table/trust_table_meta.json'}
-J = {k: json.load(open(os.path.join(O, v))) for k, v in REG.items() if os.path.exists(os.path.join(O, v))}
-# parent files + E1 post-hoc: leaves recomputed by repro/parent_recompute.py
-PR = {}
-for r in json.load(open(os.path.join(O, 'parent', 'recompute.json'))):
-    if r['leaf'].startswith('/'): PR.setdefault(r['file'], {})[r['leaf']] = r
+
+# Frozen NUMBER_CHECK.md tokens superseded in PAPER.md. Cited from repo-root ERRATA.md
+# (E1 80%-width CI-hi: official.json partial_abs_given_logwidth80_hi = 0.6384562882856823
+# prints 0.638 at 3 d.p. one-stage half-up; 0.639 was two-stage rounding).
+ERRATA = {'0.639': '0.638'}
+
+
 def get(obj, path):
     for part in re.findall(r"\['[^']*'\]|\[[^\]]+\]|[^.\[\]]+", path):
         if part.startswith("['"): part = part[2:-2]
@@ -40,62 +38,141 @@ def rnd(v, d, two=False):
     q = Decimal(1).scaleb(-d); x = Decimal(repr(float(v)))
     if two: x = x.quantize(Decimal(1).scaleb(-(d + 1)), rounding=ROUND_HALF_UP)
     return x.quantize(q, rounding=ROUND_HALF_UP)
-TWO_STAGE_LOGGED = 'two-stage rounding' in '\n'.join(nc)
-res = []; cnt = {}
-for line in nc:
-    if not line.startswith('| ') or line.startswith('| claim') or line.startswith('|---'): continue
-    c = [x.strip() for x in re.split(r'(?<!\\)\|', line)[1:-1]]
-    claim, tok, src, field = c[0], c[1].strip('`'), c[2], c[3]
-    in_paper = tok in paper or tok.replace('−', '-') in paper
-    num = tok.replace('−', '-').replace(',', '')
-    isnum = re.fullmatch(r'-?\d+(\.\d+)?', num) is not None
-    status, val, where = 'LOGGED', None, ''
-    cand = [p for p in re.findall(r'[\w/.-]+\.json', src)]
-    stages = re.findall(r'(depth_\w+?)/', src)   # bare 'official.json' next to a named stage -> that stage's file
-    cand = [f'{stages[0]}/outputs/{p}' if '/' not in p and len(set(stages)) == 1 else p for p in cand]
-    if '(statement)' in claim: cand = []   # prose statements (e.g. 'CI includes 0.4') stay LOGGED
-    KEY = r"[A-Za-z_]\w*(?:\.\w+|\[\d+\]|\[P\d\]|\['[^']*'\])*"
-    keys = [m.group(0) for k in re.split(r' / |;', field) for m in [re.match(KEY, k.strip().strip('`'))] if m]
-    for p in cand:
+
+def token_in_paper(tok, paper):
+    return tok in paper or tok.replace('−', '-') in paper
+
+def one_stage_equals(val, new_tok):
+    num = new_tok.replace('−', '-').replace(',', '')
+    if re.fullmatch(r'-?\d+(\.\d+)?', num) is None:
+        return False
+    if val is None or isinstance(val, bool) or not isinstance(val, (int, float)):
+        return False
+    d = len(num.split('.')[1]) if '.' in num else 0
+    return rnd(val, d) == Decimal(num)
+
+def lookup_errata_value(J, keys):
+    """If the snapshot row did not name a stage path, find a unique numeric leaf in the regenerated JSONs."""
+    hits = []
+    for p, obj in J.items():
         for k in keys:
             for kk in (k, k.split('.', 1)[1] if '.' in k else None):
-                if not kk: continue
+                if not kk:
+                    continue
                 try:
-                    if p in J: val = get(J[p], kk); where = f'{p} :: {kk} (regenerated)'
-                    elif p in PR and as_leaf(kk) in PR[p]:
-                        r = PR[p][as_leaf(kk)]; val = r['recomputed'] if r['status'] != 'UNVERIFIED' else None; where = f"{p} :: {kk} ({r['status']})"
-                        if r['status'] == 'UNVERIFIED': status = 'UNVERIFIED'
-                    else: continue
-                except KeyError: continue
-                break
+                    v = get(obj, kk)
+                except KeyError:
+                    continue
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    hits.append((v, f'{p} :: {kk} (regenerated, errata lookup)'))
+    if not hits:
+        return None, ''
+    if len({h[0] for h in hits}) != 1:
+        return None, ''
+    return hits[0]
+
+def apply_errata(tok, paper, val, where, J, keys):
+    """If tok is in ERRATA, return (True, ok, status, val, where). Else (False, False, None, val, where)."""
+    if tok not in ERRATA:
+        return False, False, None, val, where
+    new = ERRATA[tok]
+    if val is None:
+        v2, w2 = lookup_errata_value(J, keys)
+        if w2:
+            val, where = v2, w2
+    old_absent = not token_in_paper(tok, paper)
+    new_present = token_in_paper(new, paper)
+    rounded = one_stage_equals(val, new)
+    if old_absent and new_present and rounded:
+        return True, True, f'ERRATUM (superseded by {new}, see ERRATA.md)', val, where
+    reasons = []
+    if not old_absent:
+        reasons.append(f'old token {tok} still in PAPER.md')
+    if not new_present:
+        reasons.append(f'{new} not in PAPER.md')
+    if val is None:
+        reasons.append('no regenerated value')
+    elif not rounded:
+        reasons.append(f'{new} != one-stage rounding of regenerated value')
+    return True, False, 'MISMATCH / errata: ' + '; '.join(reasons), val, where
+
+def paper_check(B, O):
+    paper = open(os.path.join(B, 'PAPER.md'), encoding='utf-8').read()
+    nc = open(os.path.join(B, 'NUMBER_CHECK.md'), encoding='utf-8').read().split('\n')
+    REG = {'depth_gate0/outputs/official.json': 'depth_gate0/official.json', 'depth_e1/outputs/official.json': 'depth_e1/official.json',
+           'depth_e1/outputs/se_boot.json': 'depth_e1/se_boot.json', 'depth_e2_vintages/outputs/official.json': 'depth_e2_vintages/official.json',
+           'depth_e2_vintages/outputs/se_boot.json': 'depth_e2_vintages/se_boot.json', 'depth_e3_regions/outputs/official.json': 'depth_e3_regions/official.json',
+           'depth_e4_trust_table/outputs/trust_table_meta.json': 'depth_e4_trust_table/trust_table_meta.json'}
+    J = {k: json.load(open(os.path.join(O, v))) for k, v in REG.items() if os.path.exists(os.path.join(O, v))}
+    # parent files + E1 post-hoc: leaves recomputed by repro/parent_recompute.py
+    PR = {}
+    for r in json.load(open(os.path.join(O, 'parent', 'recompute.json'))):
+        if r['leaf'].startswith('/'): PR.setdefault(r['file'], {})[r['leaf']] = r
+    TWO_STAGE_LOGGED = 'two-stage rounding' in '\n'.join(nc)
+    res = []; cnt = {}
+    for line in nc:
+        if not line.startswith('| ') or line.startswith('| claim') or line.startswith('|---'): continue
+        c = [x.strip() for x in re.split(r'(?<!\\)\|', line)[1:-1]]
+        claim, tok, src, field = c[0], c[1].strip('`'), c[2], c[3]
+        in_paper = tok in paper or tok.replace('−', '-') in paper
+        num = tok.replace('−', '-').replace(',', '')
+        isnum = re.fullmatch(r'-?\d+(\.\d+)?', num) is not None
+        status, val, where = 'LOGGED', None, ''
+        cand = [p for p in re.findall(r'[\w/.-]+\.json', src)]
+        stages = re.findall(r'(depth_\w+?)/', src)   # bare 'official.json' next to a named stage -> that stage's file
+        cand = [f'{stages[0]}/outputs/{p}' if '/' not in p and len(set(stages)) == 1 else p for p in cand]
+        if '(statement)' in claim: cand = []   # prose statements (e.g. 'CI includes 0.4') stay LOGGED
+        KEY = r"[A-Za-z_]\w*(?:\.\w+|\[\d+\]|\[P\d\]|\['[^']*'\])*"
+        keys = [m.group(0) for k in re.split(r' / |;', field) for m in [re.match(KEY, k.strip().strip('`'))] if m]
+        for p in cand:
+            for k in keys:
+                for kk in (k, k.split('.', 1)[1] if '.' in k else None):
+                    if not kk: continue
+                    try:
+                        if p in J: val = get(J[p], kk); where = f'{p} :: {kk} (regenerated)'
+                        elif p in PR and as_leaf(kk) in PR[p]:
+                            r = PR[p][as_leaf(kk)]; val = r['recomputed'] if r['status'] != 'UNVERIFIED' else None; where = f"{p} :: {kk} ({r['status']})"
+                            if r['status'] == 'UNVERIFIED': status = 'UNVERIFIED'
+                        else: continue
+                    except KeyError: continue
+                    break
+                if where: break
             if where: break
-        if where: break
-    if val is not None and status != 'UNVERIFIED':
-        if isinstance(val, bool) or isinstance(val, str): status = 'MATCH' if str(val) == tok else 'MISMATCH'
-        elif isnum and isinstance(val, (int, float)):
-            d = len(num.split('.')[1]) if '.' in num else 0
-            if rnd(val, d) == Decimal(num): status = 'MATCH'
-            elif rnd(val, d, two=True) == Decimal(num) and TWO_STAGE_LOGGED: status = 'MATCH (two-stage rounding, logged conflict 6)'
-            else: status = 'MISMATCH'
-        else: status = 'LOGGED'; where += ' [non-numeric token]'
-    if status == 'LOGGED' and 'sha256 of file' in field and cand:
-        import hashlib
-        fp = os.path.join(B, 'lab', 'products', 'wpp-tfr-error-table', cand[0])
-        if os.path.exists(fp):
-            h = hashlib.sha256(open(fp, 'rb').read()).hexdigest(); val = h; where = f'sha256 of frozen lab copy of {cand[0]}'
-            status = 'MATCH (frozen file hash)' if h == tok else 'MISMATCH'
-    if not in_paper: status += ' / TOKEN NOT IN PAPER.md'
-    cnt[status] = cnt.get(status, 0) + 1
-    res.append({'claim': claim, 'token': tok, 'status': status, 'regenerated_value': val, 'resolved': where, 'source': src, 'field': field})
-json.dump(res, open(os.path.join(O, 'paper_check.json'), 'w'), indent=1, default=str)
-nm = sum(v for k, v in cnt.items() if k.startswith('MATCH')); mm = sum(v for k, v in cnt.items() if 'MISMATCH' in k or 'NOT IN' in k)
-fh = cnt.get('MATCH (frozen file hash)', 0)
-head = (f"PAPER_CHECK: {len(res)} rows; {nm} MATCH ({nm - fh} re-derived from regenerated outputs + {fh} frozen-file sha256), {cnt.get('UNVERIFIED', 0)} UNVERIFIED, "
-        f"{cnt.get('LOGGED', 0)} LOGGED (text/structural sources, carried from NUMBER_CHECK.md), {mm} MISMATCH/missing-token")
-with open(os.path.join(O, 'PAPER_CHECK.md'), 'w', encoding='utf-8') as f:
-    f.write(f"# Paper number check against REGENERATED outputs\n\n{head}\n\nCounts: {json.dumps(cnt)}\n\n| claim | token | status | regenerated value | resolved |\n|---|---|---|---|---|\n")
-    for r in res: f.write(f"| {r['claim']} | `{r['token']}` | {r['status']} | {r['regenerated_value']} | {r['resolved']} |\n")
-print(head); print('   counts:', json.dumps(cnt))
-for r in res:
-    if 'MISMATCH' in r['status'] or 'NOT IN' in r['status']: print('  ', r['status'], r['claim'], r['token'], r['regenerated_value'], r['resolved'])
-sys.exit(1 if mm else 0)
+        if val is not None and status != 'UNVERIFIED':
+            if isinstance(val, bool) or isinstance(val, str): status = 'MATCH' if str(val) == tok else 'MISMATCH'
+            elif isnum and isinstance(val, (int, float)):
+                d = len(num.split('.')[1]) if '.' in num else 0
+                if rnd(val, d) == Decimal(num): status = 'MATCH'
+                elif rnd(val, d, two=True) == Decimal(num) and TWO_STAGE_LOGGED: status = 'MATCH (two-stage rounding, logged conflict 6)'
+                else: status = 'MISMATCH'
+            else: status = 'LOGGED'; where += ' [non-numeric token]'
+        if status == 'LOGGED' and 'sha256 of file' in field and cand:
+            import hashlib
+            fp = os.path.join(B, 'lab', 'products', 'wpp-tfr-error-table', cand[0])
+            if os.path.exists(fp):
+                h = hashlib.sha256(open(fp, 'rb').read()).hexdigest(); val = h; where = f'sha256 of frozen lab copy of {cand[0]}'
+                status = 'MATCH (frozen file hash)' if h == tok else 'MISMATCH'
+        applied, _ok, estatus, val, where = apply_errata(tok, paper, val, where, J, keys)
+        if applied:
+            status = estatus
+        elif not in_paper:
+            status += ' / TOKEN NOT IN PAPER.md'
+        cnt[status] = cnt.get(status, 0) + 1
+        res.append({'claim': claim, 'token': tok, 'status': status, 'regenerated_value': val, 'resolved': where, 'source': src, 'field': field})
+    json.dump(res, open(os.path.join(O, 'paper_check.json'), 'w'), indent=1, default=str)
+    nm = sum(v for k, v in cnt.items() if k.startswith('MATCH')); mm = sum(v for k, v in cnt.items() if 'MISMATCH' in k or 'NOT IN' in k)
+    fh = cnt.get('MATCH (frozen file hash)', 0)
+    ne = sum(v for k, v in cnt.items() if k.startswith('ERRATUM'))
+    head = (f"PAPER_CHECK: {len(res)} rows; {nm} MATCH ({nm - fh} re-derived from regenerated outputs + {fh} frozen-file sha256), {cnt.get('UNVERIFIED', 0)} UNVERIFIED, "
+            f"{cnt.get('LOGGED', 0)} LOGGED (text/structural sources, carried from NUMBER_CHECK.md), {ne} ERRATUM, {mm} MISMATCH/missing-token")
+    with open(os.path.join(O, 'PAPER_CHECK.md'), 'w', encoding='utf-8') as f:
+        f.write(f"# Paper number check against REGENERATED outputs\n\n{head}\n\nCounts: {json.dumps(cnt)}\n\n| claim | token | status | regenerated value | resolved |\n|---|---|---|---|---|\n")
+        for r in res: f.write(f"| {r['claim']} | `{r['token']}` | {r['status']} | {r['regenerated_value']} | {r['resolved']} |\n")
+    print(head); print('   counts:', json.dumps(cnt))
+    for r in res:
+        if 'MISMATCH' in r['status'] or 'NOT IN' in r['status']: print('  ', r['status'], r['claim'], r['token'], r['regenerated_value'], r['resolved'])
+    return 1 if mm else 0
+
+
+if __name__ == '__main__':
+    sys.exit(paper_check(sys.argv[1], sys.argv[2]))

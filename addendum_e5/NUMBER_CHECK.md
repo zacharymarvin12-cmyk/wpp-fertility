@@ -12,7 +12,7 @@ The reviewer-accepted safe line (E5 result check, 25 November 2026, 2:17 PM ET),
 |---|----------|------|-----|----------------|----------------------|-------|------|
 | 1 | official.json sha256 | `official.json` | sha256(file) | a2f1d611e79f3ad28a3b7b6ccbc8b4d59485bbf8259a5ac9d05ce850def4a4a8 | a2f1d611e79f3ad28a3b7b6ccbc8b4d59485bbf8259a5ac9d05ce850def4a4a8 | yes |  |
 | 2 | official.sha256 content | `official.sha256` | first field | a2f1d611e79f3ad28a3b7b6ccbc8b4d59485bbf8259a5ac9d05ce850def4a4a8 | a2f1d611e79f3ad28a3b7b6ccbc8b4d59485bbf8259a5ac9d05ce850def4a4a8 | yes |  |
-| 3 | bundle MANIFEST.sha256 file sha | `MANIFEST.sha256` | sha256(file) | 31951b4d857c44624f92aab8bba493e25cc8e798e03b73ae98f572bfa7647a7c | 31951b4d857c44624f92aab8bba493e25cc8e798e03b73ae98f572bfa7647a7c | yes |  |
+| 3 | bundle MANIFEST.sha256 file sha | `MANIFEST.sha256` | sha256(file) | d782724a95b196e7c11cc32292a8a5e7067c8b7764fb3850d1d800c7e05116cb | d782724a95b196e7c11cc32292a8a5e7067c8b7764fb3850d1d800c7e05116cb | yes |  |
 | 4 | bundle MANIFEST entry count | `MANIFEST.sha256` | line count | 337 | 337 | yes |  |
 | 5 | PREREG.md sha256 | `PREREG.md` | sha256(file) | a77a82daa4c44ea8ab2476ca8ff9d3fc1b6df23720c40bef0bbaf09462b6581e | a77a82daa4c44ea8ab2476ca8ff9d3fc1b6df23720c40bef0bbaf09462b6581e | yes |  |
 | 6 | n | `official.json` | n | 200 | 200 | yes |  |
@@ -64,7 +64,7 @@ The reviewer-accepted safe line (E5 result check, 25 November 2026, 2:17 PM ET),
 | 52 | ADDENDUM seed 20261119 | `ADDENDUM.md` | string present | seed 20261119 | present | yes |  |
 | 53 | ADDENDUM call GO | `ADDENDUM.md` | string present | Call: GO | present | yes |  |
 | 54 | ADDENDUM official sha | `ADDENDUM.md` | string present | a2f1d611e79f3ad28a3b7b6ccbc8b4d59485bbf8259a5ac9d05ce850def4a4a8 | present | yes |  |
-| 55 | ADDENDUM MANIFEST sha | `ADDENDUM.md` | string present | 31951b4d857c44624f92aab8bba493e25cc8e798e03b73ae98f572bfa7647a7c | present | yes |  |
+| 55 | ADDENDUM MANIFEST sha | `ADDENDUM.md` | string present | d782724a95b196e7c11cc32292a8a5e7067c8b7764fb3850d1d800c7e05116cb | present | yes |  |
 | 56 | ADDENDUM 337 entries | `ADDENDUM.md` | string present | 337 entries | present | yes |  |
 | 57 | ADDENDUM secondary 0.893 | `ADDENDUM.md` | string present | 0.893 | present | yes |  |
 | 58 | ADDENDUM secondary partial 0.532 [0.403, 0.644] | `ADDENDUM.md` | string present | 0.532 [0.403, 0.644] | present | yes |  |

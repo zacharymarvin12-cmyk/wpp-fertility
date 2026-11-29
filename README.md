@@ -21,7 +21,7 @@ It is not a claim that WPP is inaccurate, not a forecasting product, and not a p
 | `paper/PAPER.pdf`, `paper/PAPER.md`, `paper/PAPER.tex` | Public paper (licence-cleaned rebuild of the accepted living paper). |
 | `addendum_e5/` | E5 TFR-level baseline addendum, extract-only number check, and this package's checksums. |
 | `depth_e5_level_baseline/` | E5 code, tests, pre-registration, and official result JSON (authority for Section 6). |
-| `repro-bundle/` | Hash-locked snapshot that reproduces the parent table and gate zero / E1–E4. 337 entries in `MANIFEST.sha256` (file sha `31951b4d…` after the 29 Nov 2026 0.638 typo fix). The lab frozen bundle (`3a0bddc3…`) is unchanged and is no longer byte-identical to this copy. See “Hash-locked historical text” below. Use `paper/PAPER.pdf`, not `repro-bundle/PAPER.pdf`, as the public paper (the snapshot paper predates the E5 addendum). |
+| `repro-bundle/` | Hash-locked snapshot that reproduces the parent table and gate zero / E1–E4. 337 entries in `MANIFEST.sha256` (file sha `d782724a…` after the 29 Nov 2026 0.638 typo fix and paper_check errata path). The lab frozen bundle (`3a0bddc3…`) is unchanged and is no longer byte-identical to this copy. See “Hash-locked historical text” below. Use `paper/PAPER.pdf`, not `repro-bundle/PAPER.pdf`, as the public paper (the snapshot paper predates the E5 addendum). |
 | `tools/offline/wheelhouse/` | Hash-pinned CPython 3.13 / x86_64 Linux wheels for an offline `pip` install. See `tools/offline/README.md`. |
 | `NOTICE` | Third-party data and wheel attributions and terms. |
 
