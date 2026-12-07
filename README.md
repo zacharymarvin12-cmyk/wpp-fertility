@@ -2,7 +2,7 @@
 
 Working paper, 19 November 2026 (America/New_York), with a post-hoc TFR-level baseline addendum dated 25 November 2026.
 
-This package is a **local release candidate**. Copyright and authorship: Zachary Marvin. The intended public home is a GitHub repository named `wpp-tfr-forecast-errors` under `zacharymarvin12-cmyk` (the owner will create the empty repository and push). The author will also submit the paper to arXiv. This copy has not been pushed and no preprint has been posted from this machine.
+Public release at https://github.com/zacharymarvin12-cmyk/wpp-fertility. Copyright and authorship: Zachary Marvin. The author submits the paper to arXiv separately.
 
 It is not a claim that WPP is inaccurate, not a forecasting product, and not a policy recommendation. Every official error is a gap **against WPP 2024 estimates**, not against an independent vital-statistics series. A public pooled-MAPE page already exists (TopDown Econ, “[WPP Projection Accuracy](https://topdownecon.com/wpp-accuracy)”); this paper does not claim to be first.
 
@@ -147,6 +147,6 @@ The snapshot PDF inside `repro-bundle/` is a different, earlier file (10 pages).
 
 > Zachary Marvin (2026). Predictability of UN World Population Prospects TFR Forecast Errors, against WPP 2024 Estimates. Working paper.
 
-A machine-readable record is in `CITATION.cff`. After the repository and arXiv identifier exist, those locators can be added to the citation.
+A machine-readable record is in `CITATION.cff`, which includes the public repository URL (https://github.com/zacharymarvin12-cmyk/wpp-fertility). After an arXiv identifier exists, it can be added to the citation.
 
 Data citation: United Nations, Department of Economic and Social Affairs, Population Division (2024). *World Population Prospects 2024, Online Edition*. https://population.un.org/wpp/ (CC BY 3.0 IGO).

@@ -8,5 +8,7 @@ authors:
 license: MIT
 date-released: "2026-11-19"
 year: 2026
+repository-code: "https://github.com/zacharymarvin12-cmyk/wpp-fertility"
+url: "https://github.com/zacharymarvin12-cmyk/wpp-fertility"
 # The paper text and figures are licensed CC BY 4.0 (see LICENSE-paper).
 # This file records the software licence as MIT, per the package split.
